@@ -28,8 +28,8 @@ def one(eps, idle_thr, idle_min, max_lag):
         rows.append({"episode": ep, "length": len(a), "idle_fraction": idle,
                      "lag_frames": None if idle > 0.5 else audit.command_lag(a, s, max_lag)})
     lags = [r["lag_frames"] for r in rows if r["lag_frames"] is not None]
-    return {"flagged": flagged(rows), "lag_mode": int(max(set(lags), key=lags.count)),
-            "lag_mode_count": lags.count(max(set(lags), key=lags.count))}
+    mode = max(set(lags), key=lags.count) if lags else None
+    return {"flagged": flagged(rows), "lag_mode": mode, "lag_mode_count": lags.count(mode) if lags else 0}
 
 
 def main():

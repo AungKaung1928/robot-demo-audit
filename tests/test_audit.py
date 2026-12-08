@@ -123,3 +123,10 @@ def test_nan_episode_has_no_jerk_and_valid_json():
     row = audit({0: (a, s, None)})[0]
     assert row["gripper_range"] is None and row["lag_frames"] is None
     json.dumps(row, allow_nan=False)
+
+
+def test_sensitivity_cell_with_no_defined_lag():
+    from sensitivity import one
+    a, s = _episode(n=15)                      # too short for any lag
+    c = one({0: (a, s, None)}, 0.2, 15, 10)
+    assert c["flagged"] == [0] and c["lag_mode"] is None and c["lag_mode_count"] == 0
