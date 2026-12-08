@@ -55,3 +55,12 @@ def test_drop_section_matches_json():
     d = j["dose_lag_corrupted"]
     assert " / ".join(f"{r['l1_mean']:.4f}" for r in d[1:]) in readme and f"from {d[0]['l1_mean']:.4f}" in readme
     assert all(a["l1_mean"] < b["l1_mean"] for a, b in zip(d, d[1:]))
+
+
+def test_idle_pad_sentence_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    j = json.loads((ROOT / "runs" / "svla_so100_stacking_drop.json").read_text())
+    d = j["dose_idle_padded"]
+    assert f"{j['idle_pad']} frames of held pose gives " + " / ".join(f"{r['l1_mean']:.4f}" for r in d[1:]) in readme
+    spread = 2 * max(j["A_all"]["boot_l1_mean_std"][1], j["B_dropped"]["boot_l1_mean_std"][1])
+    assert all(r["l1_mean"] - d[0]["l1_mean"] < spread for r in d)   # the "do not hurt" claim

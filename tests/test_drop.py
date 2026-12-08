@@ -35,3 +35,14 @@ def test_no_flagged_episodes_means_identical_arms():
     eps, _ = _eps()
     r = run(eps, set())
     assert r["delta_B_minus_A"] == 0.0 and r["null"]
+
+
+def test_pad_idle_appends_held_pose():
+    from drop_test import PAD, pad_idle
+    eps, _ = _eps()
+    out = pad_idle(eps, list(range(10)), 0.2, np.random.default_rng(0))
+    changed = [i for i in eps if len(out[i][0]) != len(eps[i][0])]
+    assert len(changed) == 2
+    a, s, _ = out[changed[0]]
+    assert len(a) == 120 + PAD and np.array_equal(a[-PAD:], np.repeat(eps[changed[0]][0][-1:], PAD, 0))
+    assert np.array_equal(s[:120], eps[changed[0]][1])
