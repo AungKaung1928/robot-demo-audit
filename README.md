@@ -21,7 +21,8 @@ Open question (not answered yet): does dropping flagged episodes change the succ
 ```
 git clone <this repo> && cd robot-demo-audit
 uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
-.venv/bin/python audit.py PATH/svla_so100_stacking/data/chunk-000/file-000.parquet --name svla_so100_stacking
+curl -sL -o stacking.parquet https://huggingface.co/datasets/lerobot/svla_so100_stacking/resolve/main/data/chunk-000/file-000.parquet
+.venv/bin/python audit.py stacking.parquet --name svla_so100_stacking   # rewrites runs/svla_so100_stacking_audit.json; git diff shows no change
 .venv/bin/python -m pytest -q tests
 ```
 
