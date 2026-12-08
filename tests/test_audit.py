@@ -108,3 +108,18 @@ def test_nan_episode_reports_no_lag():
     a, s = _episode(lag=3)
     s[50, 2] = np.nan
     assert command_lag(a, s) is None and command_lag_subframe(a, s) is None
+
+
+def test_nan_episode_has_no_jerk_and_valid_json():
+    import json
+
+    from audit import action_jerk_p99, audit
+    a, s = _episode()
+    a[10, 0] = np.nan
+    assert action_jerk_p99(a) is None
+    json.dumps(audit({0: (a, s, None)}), allow_nan=False)      # strict JSON: no bare NaN
+    a, s = _episode()
+    s[10, 5] = np.nan
+    row = audit({0: (a, s, None)})[0]
+    assert row["gripper_range"] is None and row["lag_frames"] is None
+    json.dumps(row, allow_nan=False)

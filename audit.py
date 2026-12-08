@@ -47,7 +47,7 @@ def command_lag(action, state, max_lag=MAX_LAG):
 
 def action_jerk_p99(action):
     """99th percentile over frames of the largest |second difference| of any action joint (units/frame^2)."""
-    if len(action) < 3:
+    if len(action) < 3 or not np.isfinite(action).all():
         return None
     return round(float(np.percentile(np.abs(np.diff(action, 2, axis=0)).max(1), 99)), 3)
 
@@ -92,7 +92,7 @@ def audit(episodes):
                      # a mostly still episode has no motion to align: its argmin is noise (stacking ep 39 hit MAX_LAG)
                      "lag_frames": None if idle > 0.5 else command_lag(a, s),
                      "lag_subframe": None if idle > 0.5 else command_lag_subframe(a, s),
-                     "gripper_range": round(float(np.ptp(s[:, GRIPPER])), 2),
+                     "gripper_range": round(float(np.ptp(s[:, GRIPPER])), 2) if np.isfinite(s[:, GRIPPER]).all() else None,
                      "action_jerk_p99": action_jerk_p99(a)})
     return rows
 
@@ -116,7 +116,7 @@ def main():
                "lag_undefined_episodes": len(rows) - len(lags),
                "per_episode": rows}
     with open(f"runs/{a.name}_audit.json", "w") as f:
-        json.dump(summary, f, indent=1)
+        json.dump(summary, f, indent=1, allow_nan=False)
     print({k: v for k, v in summary.items() if k != "per_episode"})
 
 

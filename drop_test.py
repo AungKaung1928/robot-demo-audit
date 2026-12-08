@@ -154,7 +154,7 @@ def main():
     out["shift_sweep"] = {"frac": SWEEP_FRAC, "rows": shift_sweep(eps, bad)}
     out["drop_lag_outliers"] = run(eps, bad | lag_outliers(rows), test=out["test_episodes"])
     with open(f"runs/{a.name}_drop.json", "w") as f:
-        json.dump(out, f, indent=1)
+        json.dump(out, f, indent=1, allow_nan=False)
     print({k: out[k] for k in ("delta_B_minus_A", "null", "dose_lag_corrupted", "dose_idle_padded", "drop_lag_outliers", "shift_sweep")})
 
 

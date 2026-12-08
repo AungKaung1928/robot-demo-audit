@@ -43,7 +43,7 @@ def main():
         out["datasets"][name] = cells
         print(name, sorted({tuple(c["flagged"]) for c in cells}), sorted({c["lag_mode"] for c in cells}))
     with open("runs/sensitivity.json", "w") as f:
-        json.dump(out, f, indent=1)
+        json.dump(out, f, indent=1, allow_nan=False)
 
 
 if __name__ == "__main__":
