@@ -56,3 +56,12 @@ def test_mostly_idle_episode_has_no_lag():
     assert audit({0: (a, s, None)})[0]["lag_frames"] is None
     a, s = _episode(n=300, lag=3)
     assert audit({0: (a, s, None)})[0]["lag_frames"] == 3
+
+
+def test_action_jerk_sees_a_spike():
+    from audit import action_jerk_p99
+    a = np.tile(np.linspace(0, 10, 200)[:, None], (1, 6))
+    assert action_jerk_p99(a) < 1e-9
+    a[100:103, 2] += 50.0          # 3-frame jump: second difference of 50 on 6 frames (> 1 % of 198)
+    assert action_jerk_p99(a) == 50.0
+    assert action_jerk_p99(a[:2]) is None

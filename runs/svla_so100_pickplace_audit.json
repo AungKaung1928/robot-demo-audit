@@ -21,350 +21,400 @@
    "length": 454,
    "idle_fraction": 0.1454,
    "lag_frames": 3,
-   "gripper_range": 26.8
+   "gripper_range": 26.8,
+   "action_jerk_p99": 1.934
   },
   {
    "episode": 1,
    "length": 468,
    "idle_fraction": 0.1752,
    "lag_frames": 3,
-   "gripper_range": 28.45
+   "gripper_range": 28.45,
+   "action_jerk_p99": 1.491
   },
   {
    "episode": 2,
    "length": 420,
    "idle_fraction": 0.1452,
    "lag_frames": 3,
-   "gripper_range": 25.28
+   "gripper_range": 25.28,
+   "action_jerk_p99": 1.917
   },
   {
    "episode": 3,
    "length": 416,
    "idle_fraction": 0.0361,
    "lag_frames": 3,
-   "gripper_range": 25.07
+   "gripper_range": 25.07,
+   "action_jerk_p99": 1.158
   },
   {
    "episode": 4,
    "length": 401,
    "idle_fraction": 0.1696,
    "lag_frames": 3,
-   "gripper_range": 22.65
+   "gripper_range": 22.65,
+   "action_jerk_p99": 1.231
   },
   {
    "episode": 5,
    "length": 354,
    "idle_fraction": 0.0452,
    "lag_frames": 3,
-   "gripper_range": 23.48
+   "gripper_range": 23.48,
+   "action_jerk_p99": 1.2
   },
   {
    "episode": 6,
    "length": 357,
    "idle_fraction": 0.2045,
    "lag_frames": 3,
-   "gripper_range": 26.1
+   "gripper_range": 26.1,
+   "action_jerk_p99": 1.491
   },
   {
    "episode": 7,
    "length": 351,
    "idle_fraction": 0.1481,
    "lag_frames": 3,
-   "gripper_range": 23.76
+   "gripper_range": 23.76,
+   "action_jerk_p99": 1.493
   },
   {
    "episode": 8,
    "length": 368,
    "idle_fraction": 0.0815,
    "lag_frames": 3,
-   "gripper_range": 23.41
+   "gripper_range": 23.41,
+   "action_jerk_p99": 1.436
   },
   {
    "episode": 9,
    "length": 388,
    "idle_fraction": 0.1649,
    "lag_frames": 3,
-   "gripper_range": 32.6
+   "gripper_range": 32.6,
+   "action_jerk_p99": 1.872
   },
   {
    "episode": 10,
    "length": 364,
    "idle_fraction": 0.1236,
    "lag_frames": 3,
-   "gripper_range": 24.93
+   "gripper_range": 24.93,
+   "action_jerk_p99": 1.893
   },
   {
    "episode": 11,
    "length": 377,
    "idle_fraction": 0.1565,
    "lag_frames": 3,
-   "gripper_range": 30.25
+   "gripper_range": 30.25,
+   "action_jerk_p99": 1.491
   },
   {
    "episode": 12,
    "length": 369,
    "idle_fraction": 0.1138,
    "lag_frames": 3,
-   "gripper_range": 27.28
+   "gripper_range": 27.28,
+   "action_jerk_p99": 1.934
   },
   {
    "episode": 13,
    "length": 357,
    "idle_fraction": 0.1569,
    "lag_frames": 3,
-   "gripper_range": 29.63
+   "gripper_range": 29.63,
+   "action_jerk_p99": 1.494
   },
   {
    "episode": 14,
    "length": 375,
    "idle_fraction": 0.1253,
    "lag_frames": 3,
-   "gripper_range": 31.91
+   "gripper_range": 31.91,
+   "action_jerk_p99": 1.337
   },
   {
    "episode": 15,
    "length": 384,
    "idle_fraction": 0.1172,
    "lag_frames": 3,
-   "gripper_range": 28.04
+   "gripper_range": 28.04,
+   "action_jerk_p99": 1.846
   },
   {
    "episode": 16,
    "length": 365,
    "idle_fraction": 0.1288,
    "lag_frames": 3,
-   "gripper_range": 30.73
+   "gripper_range": 30.73,
+   "action_jerk_p99": 1.824
   },
   {
    "episode": 17,
    "length": 409,
    "idle_fraction": 0.1614,
    "lag_frames": 3,
-   "gripper_range": 31.98
+   "gripper_range": 31.98,
+   "action_jerk_p99": 1.753
   },
   {
    "episode": 18,
    "length": 385,
    "idle_fraction": 0.0571,
    "lag_frames": 3,
-   "gripper_range": 29.49
+   "gripper_range": 29.49,
+   "action_jerk_p99": 1.51
   },
   {
    "episode": 19,
    "length": 367,
    "idle_fraction": 0.1853,
    "lag_frames": 3,
-   "gripper_range": 26.8
+   "gripper_range": 26.8,
+   "action_jerk_p99": 1.934
   },
   {
    "episode": 20,
    "length": 366,
    "idle_fraction": 0.1967,
    "lag_frames": 3,
-   "gripper_range": 28.45
+   "gripper_range": 28.45,
+   "action_jerk_p99": 1.68
   },
   {
    "episode": 21,
    "length": 370,
    "idle_fraction": 0.1622,
    "lag_frames": 3,
-   "gripper_range": 32.6
+   "gripper_range": 32.6,
+   "action_jerk_p99": 1.992
   },
   {
    "episode": 22,
    "length": 387,
    "idle_fraction": 0.2119,
    "lag_frames": 3,
-   "gripper_range": 28.18
+   "gripper_range": 28.18,
+   "action_jerk_p99": 1.741
   },
   {
    "episode": 23,
    "length": 375,
    "idle_fraction": 0.0,
    "lag_frames": 3,
-   "gripper_range": 30.32
+   "gripper_range": 30.32,
+   "action_jerk_p99": 1.593
   },
   {
    "episode": 24,
    "length": 365,
    "idle_fraction": 0.1726,
    "lag_frames": 3,
-   "gripper_range": 27.28
+   "gripper_range": 27.28,
+   "action_jerk_p99": 1.957
   },
   {
    "episode": 25,
    "length": 408,
    "idle_fraction": 0.1593,
    "lag_frames": 3,
-   "gripper_range": 34.39
+   "gripper_range": 34.39,
+   "action_jerk_p99": 1.702
   },
   {
    "episode": 26,
    "length": 353,
    "idle_fraction": 0.136,
    "lag_frames": 3,
-   "gripper_range": 30.11
+   "gripper_range": 30.11,
+   "action_jerk_p99": 1.582
   },
   {
    "episode": 27,
    "length": 326,
    "idle_fraction": 0.1442,
    "lag_frames": 3,
-   "gripper_range": 26.86
+   "gripper_range": 26.86,
+   "action_jerk_p99": 1.582
   },
   {
    "episode": 28,
    "length": 378,
    "idle_fraction": 0.2328,
    "lag_frames": 3,
-   "gripper_range": 28.18
+   "gripper_range": 28.18,
+   "action_jerk_p99": 1.798
   },
   {
    "episode": 29,
    "length": 374,
    "idle_fraction": 0.1658,
    "lag_frames": 3,
-   "gripper_range": 26.38
+   "gripper_range": 26.38,
+   "action_jerk_p99": 1.871
   },
   {
    "episode": 30,
    "length": 418,
    "idle_fraction": 0.0837,
    "lag_frames": 3,
-   "gripper_range": 25.14
+   "gripper_range": 25.14,
+   "action_jerk_p99": 2.07
   },
   {
    "episode": 31,
    "length": 575,
    "idle_fraction": 0.0591,
    "lag_frames": 3,
-   "gripper_range": 28.45
+   "gripper_range": 28.45,
+   "action_jerk_p99": 2.301
   },
   {
    "episode": 32,
    "length": 416,
    "idle_fraction": 0.1611,
    "lag_frames": 3,
-   "gripper_range": 29.56
+   "gripper_range": 29.56,
+   "action_jerk_p99": 1.469
   },
   {
    "episode": 33,
    "length": 425,
    "idle_fraction": 0.1059,
    "lag_frames": 3,
-   "gripper_range": 26.52
+   "gripper_range": 26.52,
+   "action_jerk_p99": 1.681
   },
   {
    "episode": 34,
    "length": 376,
    "idle_fraction": 0.0638,
    "lag_frames": 3,
-   "gripper_range": 27.83
+   "gripper_range": 27.83,
+   "action_jerk_p99": 1.869
   },
   {
    "episode": 35,
    "length": 393,
    "idle_fraction": 0.1781,
    "lag_frames": 3,
-   "gripper_range": 28.18
+   "gripper_range": 28.18,
+   "action_jerk_p99": 1.6
   },
   {
    "episode": 36,
    "length": 440,
    "idle_fraction": 0.0568,
    "lag_frames": 3,
-   "gripper_range": 23.27
+   "gripper_range": 23.27,
+   "action_jerk_p99": 1.494
   },
   {
    "episode": 37,
    "length": 382,
    "idle_fraction": 0.0942,
    "lag_frames": 3,
-   "gripper_range": 31.77
+   "gripper_range": 31.77,
+   "action_jerk_p99": 1.734
   },
   {
    "episode": 38,
    "length": 402,
    "idle_fraction": 0.204,
    "lag_frames": 3,
-   "gripper_range": 26.59
+   "gripper_range": 26.59,
+   "action_jerk_p99": 1.492
   },
   {
    "episode": 39,
    "length": 341,
    "idle_fraction": 0.1378,
    "lag_frames": 3,
-   "gripper_range": 26.52
+   "gripper_range": 26.52,
+   "action_jerk_p99": 2.658
   },
   {
    "episode": 40,
    "length": 473,
    "idle_fraction": 0.0973,
    "lag_frames": 3,
-   "gripper_range": 29.42
+   "gripper_range": 29.42,
+   "action_jerk_p99": 1.416
   },
   {
    "episode": 41,
    "length": 475,
    "idle_fraction": 0.0674,
    "lag_frames": 3,
-   "gripper_range": 27.76
+   "gripper_range": 27.76,
+   "action_jerk_p99": 1.343
   },
   {
    "episode": 42,
    "length": 417,
    "idle_fraction": 0.2566,
    "lag_frames": 3,
-   "gripper_range": 29.56
+   "gripper_range": 29.56,
+   "action_jerk_p99": 1.66
   },
   {
    "episode": 43,
    "length": 423,
    "idle_fraction": 0.1537,
    "lag_frames": 3,
-   "gripper_range": 27.69
+   "gripper_range": 27.69,
+   "action_jerk_p99": 1.67
   },
   {
    "episode": 44,
    "length": 367,
    "idle_fraction": 0.1499,
    "lag_frames": 3,
-   "gripper_range": 29.49
+   "gripper_range": 29.49,
+   "action_jerk_p99": 1.624
   },
   {
    "episode": 45,
    "length": 351,
    "idle_fraction": 0.1282,
    "lag_frames": 3,
-   "gripper_range": 26.93
+   "gripper_range": 26.93,
+   "action_jerk_p99": 2.133
   },
   {
    "episode": 46,
    "length": 346,
    "idle_fraction": 0.1474,
    "lag_frames": 3,
-   "gripper_range": 29.49
+   "gripper_range": 29.49,
+   "action_jerk_p99": 1.996
   },
   {
    "episode": 47,
    "length": 418,
    "idle_fraction": 0.1411,
    "lag_frames": 3,
-   "gripper_range": 31.7
+   "gripper_range": 31.7,
+   "action_jerk_p99": 1.318
   },
   {
    "episode": 48,
    "length": 361,
    "idle_fraction": 0.2936,
    "lag_frames": 3,
-   "gripper_range": 25.35
+   "gripper_range": 25.35,
+   "action_jerk_p99": 1.854
   },
   {
    "episode": 49,
    "length": 401,
    "idle_fraction": 0.1995,
    "lag_frames": 3,
-   "gripper_range": 29.21
+   "gripper_range": 29.21,
+   "action_jerk_p99": 1.322
   }
  ]
 }

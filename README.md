@@ -11,6 +11,8 @@ First result, two public SO-100 datasets (Apache-2.0):
 
 Flagged = shorter than 30 frames or idle for more than half the episode. Independent check: the gripper never moves (range 0.0) in exactly the 5 flagged stacking episodes; every other episode opens it by at least 18.09 (stacking) / 22.65 (pick-place). Numbers come from `runs/*_audit.json`; `tests/test_readme.py` checks this table against them.
 
+No jerky demos: among episodes of at least 30 frames, the highest p99 action jerk is 2.658 (pick-place) / 3.456 (stacking), under 2x the dataset median (1.675 / 2.130).
+
 Open question (not answered yet): does dropping flagged episodes change the success rate of a policy trained on the data?
 
 ## Run

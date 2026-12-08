@@ -32,3 +32,14 @@ def test_gripper_cross_check_matches_json():
         assert still == flagged(rows) and len(still) == n
         moving = min(r["gripper_range"] for r in rows if r["gripper_range"] > 0)
         assert f"{moving:.2f}" in readme
+
+
+def test_jerk_sentence_matches_json():
+    import statistics
+    readme = (ROOT / "README.md").read_text()
+    for name in ("svla_so100_pickplace", "svla_so100_stacking"):
+        rows = json.loads((ROOT / "runs" / f"{name}_audit.json").read_text())["per_episode"]
+        v = [r["action_jerk_p99"] for r in rows if r["length"] >= 30]
+        med = statistics.median(v)
+        assert max(v) < 2 * med
+        assert f"{max(v):.3f}" in readme and f"{med:.3f}" in readme

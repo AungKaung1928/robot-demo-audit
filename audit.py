@@ -45,6 +45,13 @@ def command_lag(action, state, max_lag=MAX_LAG):
     return int(np.argmin(err))
 
 
+def action_jerk_p99(action):
+    """99th percentile over frames of the largest |second difference| of any action joint (units/frame^2)."""
+    if len(action) < 3:
+        return None
+    return round(float(np.percentile(np.abs(np.diff(action, 2, axis=0)).max(1), 99)), 3)
+
+
 def load_episodes(path):
     import pandas as pd
     d = pd.read_parquet(path, columns=["action", "observation.state", "episode_index", "timestamp"])
@@ -63,7 +70,8 @@ def audit(episodes):
                      "idle_fraction": round(idle, 4),
                      # a mostly still episode has no motion to align: its argmin is noise (stacking ep 39 hit MAX_LAG)
                      "lag_frames": None if idle > 0.5 else command_lag(a, s),
-                     "gripper_range": round(float(np.ptp(s[:, GRIPPER])), 2)})
+                     "gripper_range": round(float(np.ptp(s[:, GRIPPER])), 2),
+                     "action_jerk_p99": action_jerk_p99(a)})
     return rows
 
 
