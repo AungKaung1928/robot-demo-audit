@@ -16,6 +16,9 @@ No jerky demos: among episodes of at least 30 frames, the highest p99 action jer
 
 ## Does dropping them help? (first, linear check)
 
+![Held-out L1 vs share of damaged demos: lag rises, idle padding stays in the noise band](docs/dose.png)
+
+
 A ridge-regression policy (joint state and its last change -> action), trained with and without the 5 flagged stacking episodes and scored on the same clean held-out episodes (`drop_test.py`):
 
 | training set | episodes | held-out L1 (mean over 6 joints) | bootstrap std (50 resamples) |
@@ -34,6 +37,7 @@ curl -sL -o stacking.parquet https://huggingface.co/datasets/lerobot/svla_so100_
 .venv/bin/python audit.py stacking.parquet --name svla_so100_stacking   # rewrites runs/svla_so100_stacking_audit.json; git diff shows no change
 .venv/bin/python drop_test.py stacking.parquet --name svla_so100_stacking   # with/without + lag-corruption rows, < 2 s on 1 core
 .venv/bin/python -m pytest -q tests
+# figure: uv pip install --python .venv/bin/python -r requirements-plot.txt && .venv/bin/python scripts/plot_dose.py
 ```
 
 License: MIT
