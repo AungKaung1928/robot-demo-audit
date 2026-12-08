@@ -57,3 +57,8 @@ def test_lag_outliers_and_fixed_test_set():
     other = run(eps, {1, 2, 3}, test=base["test_episodes"])
     assert other["test_episodes"] == base["test_episodes"]
     assert other["A_all"]["l1_mean"] == base["A_all"]["l1_mean"]   # same test, same arm A
+
+
+def test_lag_outliers_with_no_defined_lag():
+    from drop_test import lag_outliers
+    assert lag_outliers([{"episode": 0, "lag_frames": None}, {"episode": 1, "lag_frames": None}]) == set()

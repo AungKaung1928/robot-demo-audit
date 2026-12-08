@@ -25,6 +25,8 @@ def flagged(rows):
 def lag_outliers(rows):
     """Episodes whose lag differs from the dataset's most common lag."""
     lags = [r["lag_frames"] for r in rows if r["lag_frames"] is not None]
+    if not lags:
+        return set()
     mode = max(set(lags), key=lags.count)
     return {r["episode"] for r in rows if r["lag_frames"] is not None and r["lag_frames"] != mode}
 
