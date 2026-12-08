@@ -68,7 +68,8 @@ def command_lag_subframe(action, state, max_lag=MAX_LAG):
 
 def load_episodes(path):
     import pandas as pd
-    d = pd.read_parquet(path, columns=["action", "observation.state", "episode_index", "timestamp"])
+    d = pd.read_parquet(path, columns=["action", "observation.state", "episode_index", "frame_index", "timestamp"])
+    d = d.sort_values(["episode_index", "frame_index"], kind="stable")
     out = {}
     for ep, g in d.groupby("episode_index"):
         out[int(ep)] = (np.stack(g["action"].to_numpy()), np.stack(g["observation.state"].to_numpy()),

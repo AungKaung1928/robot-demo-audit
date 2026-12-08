@@ -88,3 +88,16 @@ def test_subframe_lag_recovers_a_half_frame():
     state = np.stack([np.sin((t - 2.5) / (9 + j)) * 20 for j in range(6)], 1)
     assert abs(command_lag_subframe(action, state) - 2.5) < 0.1
     assert command_lag_subframe(action, action) is None          # minimum at the search edge (k = 0)
+
+
+def test_load_episodes_orders_frames(tmp_path):
+    import pandas as pd
+
+    from audit import load_episodes
+    a, s = _episode(n=40, lag=2)
+    df = pd.DataFrame({"action": list(a), "observation.state": list(s), "episode_index": 0,
+                       "frame_index": np.arange(40), "timestamp": np.arange(40) / 30.0})
+    p = tmp_path / "shuffled.parquet"
+    df.sample(frac=1.0, random_state=0).to_parquet(p)
+    la, ls, ts = load_episodes(p)[0]
+    assert np.array_equal(la, a) and np.array_equal(ls, s) and np.all(np.diff(ts) > 0)
