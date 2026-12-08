@@ -20,301 +20,351 @@
    "episode": 0,
    "length": 454,
    "idle_fraction": 0.1454,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 26.8
   },
   {
    "episode": 1,
    "length": 468,
    "idle_fraction": 0.1752,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 28.45
   },
   {
    "episode": 2,
    "length": 420,
    "idle_fraction": 0.1452,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 25.28
   },
   {
    "episode": 3,
    "length": 416,
    "idle_fraction": 0.0361,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 25.07
   },
   {
    "episode": 4,
    "length": 401,
    "idle_fraction": 0.1696,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 22.65
   },
   {
    "episode": 5,
    "length": 354,
    "idle_fraction": 0.0452,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 23.48
   },
   {
    "episode": 6,
    "length": 357,
    "idle_fraction": 0.2045,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 26.1
   },
   {
    "episode": 7,
    "length": 351,
    "idle_fraction": 0.1481,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 23.76
   },
   {
    "episode": 8,
    "length": 368,
    "idle_fraction": 0.0815,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 23.41
   },
   {
    "episode": 9,
    "length": 388,
    "idle_fraction": 0.1649,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 32.6
   },
   {
    "episode": 10,
    "length": 364,
    "idle_fraction": 0.1236,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 24.93
   },
   {
    "episode": 11,
    "length": 377,
    "idle_fraction": 0.1565,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 30.25
   },
   {
    "episode": 12,
    "length": 369,
    "idle_fraction": 0.1138,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 27.28
   },
   {
    "episode": 13,
    "length": 357,
    "idle_fraction": 0.1569,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 29.63
   },
   {
    "episode": 14,
    "length": 375,
    "idle_fraction": 0.1253,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 31.91
   },
   {
    "episode": 15,
    "length": 384,
    "idle_fraction": 0.1172,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 28.04
   },
   {
    "episode": 16,
    "length": 365,
    "idle_fraction": 0.1288,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 30.73
   },
   {
    "episode": 17,
    "length": 409,
    "idle_fraction": 0.1614,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 31.98
   },
   {
    "episode": 18,
    "length": 385,
    "idle_fraction": 0.0571,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 29.49
   },
   {
    "episode": 19,
    "length": 367,
    "idle_fraction": 0.1853,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 26.8
   },
   {
    "episode": 20,
    "length": 366,
    "idle_fraction": 0.1967,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 28.45
   },
   {
    "episode": 21,
    "length": 370,
    "idle_fraction": 0.1622,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 32.6
   },
   {
    "episode": 22,
    "length": 387,
    "idle_fraction": 0.2119,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 28.18
   },
   {
    "episode": 23,
    "length": 375,
    "idle_fraction": 0.0,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 30.32
   },
   {
    "episode": 24,
    "length": 365,
    "idle_fraction": 0.1726,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 27.28
   },
   {
    "episode": 25,
    "length": 408,
    "idle_fraction": 0.1593,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 34.39
   },
   {
    "episode": 26,
    "length": 353,
    "idle_fraction": 0.136,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 30.11
   },
   {
    "episode": 27,
    "length": 326,
    "idle_fraction": 0.1442,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 26.86
   },
   {
    "episode": 28,
    "length": 378,
    "idle_fraction": 0.2328,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 28.18
   },
   {
    "episode": 29,
    "length": 374,
    "idle_fraction": 0.1658,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 26.38
   },
   {
    "episode": 30,
    "length": 418,
    "idle_fraction": 0.0837,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 25.14
   },
   {
    "episode": 31,
    "length": 575,
    "idle_fraction": 0.0591,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 28.45
   },
   {
    "episode": 32,
    "length": 416,
    "idle_fraction": 0.1611,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 29.56
   },
   {
    "episode": 33,
    "length": 425,
    "idle_fraction": 0.1059,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 26.52
   },
   {
    "episode": 34,
    "length": 376,
    "idle_fraction": 0.0638,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 27.83
   },
   {
    "episode": 35,
    "length": 393,
    "idle_fraction": 0.1781,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 28.18
   },
   {
    "episode": 36,
    "length": 440,
    "idle_fraction": 0.0568,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 23.27
   },
   {
    "episode": 37,
    "length": 382,
    "idle_fraction": 0.0942,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 31.77
   },
   {
    "episode": 38,
    "length": 402,
    "idle_fraction": 0.204,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 26.59
   },
   {
    "episode": 39,
    "length": 341,
    "idle_fraction": 0.1378,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 26.52
   },
   {
    "episode": 40,
    "length": 473,
    "idle_fraction": 0.0973,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 29.42
   },
   {
    "episode": 41,
    "length": 475,
    "idle_fraction": 0.0674,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 27.76
   },
   {
    "episode": 42,
    "length": 417,
    "idle_fraction": 0.2566,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 29.56
   },
   {
    "episode": 43,
    "length": 423,
    "idle_fraction": 0.1537,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 27.69
   },
   {
    "episode": 44,
    "length": 367,
    "idle_fraction": 0.1499,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 29.49
   },
   {
    "episode": 45,
    "length": 351,
    "idle_fraction": 0.1282,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 26.93
   },
   {
    "episode": 46,
    "length": 346,
    "idle_fraction": 0.1474,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 29.49
   },
   {
    "episode": 47,
    "length": 418,
    "idle_fraction": 0.1411,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 31.7
   },
   {
    "episode": 48,
    "length": 361,
    "idle_fraction": 0.2936,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 25.35
   },
   {
    "episode": 49,
    "length": 401,
    "idle_fraction": 0.1995,
-   "lag_frames": 3
+   "lag_frames": 3,
+   "gripper_range": 29.21
   }
  ]
 }

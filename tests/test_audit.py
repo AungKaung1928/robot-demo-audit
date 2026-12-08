@@ -41,3 +41,10 @@ def test_idle_min_length_boundary():
     # holding action over [100, 100+k+1) gives k still frames
     assert idle_mask(*_episode(idle=(100, 100 + IDLE_MIN + 1))).sum() == IDLE_MIN
     assert idle_mask(*_episode(idle=(100, 100 + IDLE_MIN))).sum() == 0
+
+
+def test_gripper_range_field():
+    from audit import audit
+    a, s = _episode()
+    s[:, 5] = 7.0
+    assert audit({0: (a, s, None)})[0]["gripper_range"] == 0.0

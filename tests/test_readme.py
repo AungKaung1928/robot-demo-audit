@@ -22,3 +22,13 @@ def test_table_matches_json():
         want = f"| lerobot/{name} | {j['episodes']} | {lag} in {n_lag}/{len(rows)} | {cell} |"
         assert want in readme, want
     assert re.search(r"at 30 fps", readme) and j["fps"] == 30.0
+
+
+def test_gripper_cross_check_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    for name, n in (("svla_so100_stacking", 5), ("svla_so100_pickplace", 0)):
+        rows = json.loads((ROOT / "runs" / f"{name}_audit.json").read_text())["per_episode"]
+        still = [r["episode"] for r in rows if r["gripper_range"] == 0.0]
+        assert still == flagged(rows) and len(still) == n
+        moving = min(r["gripper_range"] for r in rows if r["gripper_range"] > 0)
+        assert f"{moving:.2f}" in readme

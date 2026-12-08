@@ -9,7 +9,7 @@ First result, two public SO-100 datasets (Apache-2.0):
 | lerobot/svla_so100_pickplace | 50 | 3 in 50/50 | 0 |
 | lerobot/svla_so100_stacking | 56 | 4 in 47/56 | 5 (ids 20, 37, 38, 39, 55) |
 
-Flagged = shorter than 30 frames or idle for more than half the episode. Numbers come from `runs/*_audit.json`; `tests/test_readme.py` checks this table against them.
+Flagged = shorter than 30 frames or idle for more than half the episode. Independent check: the gripper never moves (range 0.0) in exactly the 5 flagged stacking episodes; every other episode opens it by at least 18.09 (stacking) / 22.65 (pick-place). Numbers come from `runs/*_audit.json`; `tests/test_readme.py` checks this table against them.
 
 Open question (not answered yet): does dropping flagged episodes change the success rate of a policy trained on the data?
 

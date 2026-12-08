@@ -12,6 +12,7 @@ import numpy as np
 IDLE_THR = 0.2   # max |per-frame change| of every action and state joint, in dataset units (degrees for SO-100)
 IDLE_MIN = 15    # frames; 0.5 s at 30 fps
 MAX_LAG = 10     # frames searched for the command-to-state lag
+GRIPPER = 5      # state index of the gripper in SO-100 joint order (shoulder_pan ... wrist_roll, gripper)
 
 
 def idle_mask(action, state, thr=IDLE_THR, min_len=IDLE_MIN):
@@ -59,7 +60,8 @@ def audit(episodes):
     for ep, (a, s, ts) in sorted(episodes.items()):
         rows.append({"episode": ep, "length": len(a),
                      "idle_fraction": round(float(idle_mask(a, s).mean()), 4),
-                     "lag_frames": command_lag(a, s)})
+                     "lag_frames": command_lag(a, s),
+                     "gripper_range": round(float(np.ptp(s[:, GRIPPER])), 2)})
     return rows
 
 
