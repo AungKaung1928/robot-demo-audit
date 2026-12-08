@@ -130,3 +130,14 @@ def test_sensitivity_cell_with_no_defined_lag():
     a, s = _episode(n=15)                      # too short for any lag
     c = one({0: (a, s, None)}, 0.2, 15, 10)
     assert c["flagged"] == [0] and c["lag_mode"] is None and c["lag_mode_count"] == 0
+
+
+def test_joint_order_from_dataset_metadata():
+    import json
+    from pathlib import Path
+
+    from audit import GRIPPER
+    meta = json.loads((Path(__file__).resolve().parents[1] / "runs" / "joint_names.json").read_text())
+    for name, d in meta["datasets"].items():
+        assert d["action"] == d["state"], name                 # lag compares action and state joint by joint
+        assert "gripper" in d["state"][GRIPPER] and len(d["state"]) == 6, name

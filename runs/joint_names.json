@@ -1,0 +1,62 @@
+{
+ "source": "https://huggingface.co/datasets/lerobot/<id>/resolve/main/meta/info.json",
+ "datasets": {
+  "svla_so100_pickplace": {
+   "robot_type": "so100",
+   "state": [
+    "main_shoulder_pan",
+    "main_shoulder_lift",
+    "main_elbow_flex",
+    "main_wrist_flex",
+    "main_wrist_roll",
+    "main_gripper"
+   ],
+   "action": [
+    "main_shoulder_pan",
+    "main_shoulder_lift",
+    "main_elbow_flex",
+    "main_wrist_flex",
+    "main_wrist_roll",
+    "main_gripper"
+   ]
+  },
+  "svla_so100_stacking": {
+   "robot_type": "so100",
+   "state": [
+    "main_shoulder_pan",
+    "main_shoulder_lift",
+    "main_elbow_flex",
+    "main_wrist_flex",
+    "main_wrist_roll",
+    "main_gripper"
+   ],
+   "action": [
+    "main_shoulder_pan",
+    "main_shoulder_lift",
+    "main_elbow_flex",
+    "main_wrist_flex",
+    "main_wrist_roll",
+    "main_gripper"
+   ]
+  },
+  "svla_so101_pickplace": {
+   "robot_type": "so100_follower",
+   "state": [
+    "shoulder_pan.pos",
+    "shoulder_lift.pos",
+    "elbow_flex.pos",
+    "wrist_flex.pos",
+    "wrist_roll.pos",
+    "gripper.pos"
+   ],
+   "action": [
+    "shoulder_pan.pos",
+    "shoulder_lift.pos",
+    "elbow_flex.pos",
+    "wrist_flex.pos",
+    "wrist_roll.pos",
+    "gripper.pos"
+   ]
+  }
+ }
+}
