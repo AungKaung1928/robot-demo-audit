@@ -46,3 +46,14 @@ def test_pad_idle_appends_held_pose():
     a, s, _ = out[changed[0]]
     assert len(a) == 120 + PAD and np.array_equal(a[-PAD:], np.repeat(eps[changed[0]][0][-1:], PAD, 0))
     assert np.array_equal(s[:120], eps[changed[0]][1])
+
+
+def test_lag_outliers_and_fixed_test_set():
+    from drop_test import lag_outliers
+    rows = [{"episode": i, "lag_frames": l} for i, l in enumerate([4, 4, 3, None, 4, 10])]
+    assert lag_outliers(rows) == {2, 5}
+    eps, _ = _eps()
+    base = run(eps, {1})
+    other = run(eps, {1, 2, 3}, test=base["test_episodes"])
+    assert other["test_episodes"] == base["test_episodes"]
+    assert other["A_all"]["l1_mean"] == base["A_all"]["l1_mean"]   # same test, same arm A

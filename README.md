@@ -23,7 +23,7 @@ A ridge-regression policy (joint state and its last change -> action), trained w
 | all | 45 | 0.9276 | 0.0051 |
 | flagged dropped | 40 | 0.9303 | 0.0069 |
 
-No effect: the gap (+0.0027) is inside 2 bootstrap std. The same check does see a real defect: delaying the actions of 10 / 20 / 40 % of the clean training demos by 5 frames raises held-out L1 from 0.9303 to 0.9562 / 1.0382 / 1.2149. Idle time, the defect behind the flags, does not: ending 10 / 20 / 40 % of the clean training demos with 60 frames of held pose gives 0.9245 / 0.9274 / 0.9248. Limit: linear, state-only, offline; an image policy and a success rate on hardware are not tested.
+No effect: the gap (+0.0027) is inside 2 bootstrap std. The same check does see a real defect: delaying the actions of 10 / 20 / 40 % of the clean training demos by 5 frames raises held-out L1 from 0.9303 to 0.9562 / 1.0382 / 1.2149. Idle time, the defect behind the flags, does not: ending 10 / 20 / 40 % of the clean training demos with 60 frames of held pose gives 0.9245 / 0.9274 / 0.9248. Also dropping the 4 episodes whose lag is off the dataset's usual value (9 dropped in total, same held-out episodes): 0.9314, gap +0.0038, still inside 2 bootstrap std. Limit: linear, state-only, offline; an image policy and a success rate on hardware are not tested.
 
 ## Run
 

@@ -22,6 +22,13 @@ def flagged(rows):
     return {r["episode"] for r in rows if r["length"] < 30 or r["idle_fraction"] > 0.5}
 
 
+def lag_outliers(rows):
+    """Episodes whose lag differs from the dataset's most common lag."""
+    lags = [r["lag_frames"] for r in rows if r["lag_frames"] is not None]
+    mode = max(set(lags), key=lags.count)
+    return {r["episode"] for r in rows if r["lag_frames"] is not None and r["lag_frames"] != mode}
+
+
 def features(state):
     prev = np.vstack([state[:1], state[:-1]])
     return np.hstack([state, state - prev, np.ones((len(state), 1))])
@@ -53,9 +60,11 @@ def boot_l1(eps, ids, Xt, Yt, rng):
     return np.array(out)
 
 
-def run(eps, bad, seed=0):
+def run(eps, bad, seed=0, test=None):
+    """Arm A trains on every non-test episode, arm B also drops `bad`. test defaults to every 5th episode not in bad;
+    pass it to compare drop rules on the same held-out episodes."""
     clean = sorted(set(eps) - bad)
-    test = clean[::5]
+    test = clean[::5] if test is None else list(test)
     train_a = sorted(set(eps) - set(test))
     train_b = sorted(set(train_a) - bad)
     Xt, Yt = stack(eps, test)
@@ -124,9 +133,10 @@ def main():
            **run(eps := load_episodes(a.parquet), bad := flagged(rows)), "lag_shift": SHIFT,
            "dose_lag_corrupted": dose(eps, bad), "idle_pad": PAD,
            "dose_idle_padded": dose(eps, bad, damage=pad_idle)}
+    out["drop_lag_outliers"] = run(eps, bad | lag_outliers(rows), test=out["test_episodes"])
     with open(f"runs/{a.name}_drop.json", "w") as f:
         json.dump(out, f, indent=1)
-    print({k: out[k] for k in ("delta_B_minus_A", "null", "dose_lag_corrupted", "dose_idle_padded")})
+    print({k: out[k] for k in ("delta_B_minus_A", "null", "dose_lag_corrupted", "dose_idle_padded", "drop_lag_outliers")})
 
 
 if __name__ == "__main__":

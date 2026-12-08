@@ -64,3 +64,12 @@ def test_idle_pad_sentence_matches_json():
     assert f"{j['idle_pad']} frames of held pose gives " + " / ".join(f"{r['l1_mean']:.4f}" for r in d[1:]) in readme
     spread = 2 * max(j["A_all"]["boot_l1_mean_std"][1], j["B_dropped"]["boot_l1_mean_std"][1])
     assert all(r["l1_mean"] - d[0]["l1_mean"] < spread for r in d)   # the "do not hurt" claim
+
+
+def test_lag_outlier_sentence_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    j = json.loads((ROOT / "runs" / "svla_so100_stacking_drop.json").read_text())
+    o = j["drop_lag_outliers"]
+    assert o["test_episodes"] == j["test_episodes"] and o["null"]
+    want = f"({len(o['dropped'])} dropped in total, same held-out episodes): {o['B_dropped']['l1_mean']:.4f}, gap {o['delta_B_minus_A']:+.4f}"
+    assert want in readme, want
