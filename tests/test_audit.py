@@ -65,3 +65,10 @@ def test_action_jerk_sees_a_spike():
     a[100:103, 2] += 50.0          # 3-frame jump: second difference of 50 on 6 frames (> 1 % of 198)
     assert action_jerk_p99(a) == 50.0
     assert action_jerk_p99(a[:2]) is None
+
+
+def test_fps_ignores_one_frame_first_episode():
+    from audit import dataset_fps
+    t = np.arange(100) / 30.0
+    eps = {0: (None, None, t[:1]), 1: (None, None, t)}
+    assert dataset_fps(eps) == 30.0

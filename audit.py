@@ -62,6 +62,12 @@ def load_episodes(path):
     return out
 
 
+def dataset_fps(episodes):
+    """Median frame rate over every episode's timestamp steps (a 1-frame episode has none)."""
+    steps = np.concatenate([np.diff(ts) for _, _, ts in episodes.values()])
+    return round(float(1 / np.median(steps)), 2) if len(steps) else None
+
+
 def audit(episodes):
     rows = []
     for ep, (a, s, ts) in sorted(episodes.items()):
@@ -81,11 +87,10 @@ def main():
     ap.add_argument("--name", required=True)
     a = ap.parse_args()
     eps = load_episodes(a.parquet)
-    ts = next(iter(eps.values()))[2]
     rows = audit(eps)
     lags = [r["lag_frames"] for r in rows if r["lag_frames"] is not None]
     summary = {"dataset": a.name, "episodes": len(rows),
-               "fps": round(float(1 / np.median(np.diff(ts))), 2) if len(ts) > 1 else None,
+               "fps": dataset_fps(eps),
                "params": {"idle_thr": IDLE_THR, "idle_min": IDLE_MIN, "max_lag": MAX_LAG},
                "length_min_median_max": [int(min(r["length"] for r in rows)),
                                          float(np.median([r["length"] for r in rows])),
