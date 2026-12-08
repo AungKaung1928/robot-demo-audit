@@ -101,3 +101,10 @@ def test_load_episodes_orders_frames(tmp_path):
     df.sample(frac=1.0, random_state=0).to_parquet(p)
     la, ls, ts = load_episodes(p)[0]
     assert np.array_equal(la, a) and np.array_equal(ls, s) and np.all(np.diff(ts) > 0)
+
+
+def test_nan_episode_reports_no_lag():
+    from audit import command_lag, command_lag_subframe
+    a, s = _episode(lag=3)
+    s[50, 2] = np.nan
+    assert command_lag(a, s) is None and command_lag_subframe(a, s) is None

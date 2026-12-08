@@ -37,9 +37,9 @@ def idle_mask(action, state, thr=IDLE_THR, min_len=IDLE_MIN):
 
 
 def command_lag(action, state, max_lag=MAX_LAG):
-    """Frames k minimising mean |state[t+k] - action[t]|; 1-frame resolution. None if the episode is too short."""
+    """Frames k minimising mean |state[t+k] - action[t]|; 1-frame resolution. None if the episode is too short or has NaN/inf."""
     n = len(action)
-    if n <= 2 * max_lag:
+    if n <= 2 * max_lag or not (np.isfinite(action).all() and np.isfinite(state).all()):
         return None
     err = [np.abs(state[k:n - max_lag + k] - action[:n - max_lag]).mean() for k in range(max_lag + 1)]
     return int(np.argmin(err))
@@ -55,7 +55,7 @@ def action_jerk_p99(action):
 def command_lag_subframe(action, state, max_lag=MAX_LAG):
     """command_lag refined by a parabola through the error at k-1, k, k+1; None at the search edge or too short."""
     n = len(action)
-    if n <= 2 * max_lag:
+    if n <= 2 * max_lag or not (np.isfinite(action).all() and np.isfinite(state).all()):
         return None
     err = np.array([np.abs(state[k:n - max_lag + k] - action[:n - max_lag]).mean() for k in range(max_lag + 1)])
     k = int(np.argmin(err))
