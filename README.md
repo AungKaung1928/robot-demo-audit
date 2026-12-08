@@ -1,8 +1,10 @@
 # robot-demo-audit
 
-Finds bad demonstrations in public real-robot LeRobot datasets from the parquet alone (no video decode): idle spans and the command-to-state lag per episode.
+Finds bad demonstrations in public real-robot LeRobot datasets from the parquet alone (no video decode), then measures whether they hurt a policy.
 
-First result, three public SO-100/SO-101 datasets (Apache-2.0):
+Two results on three public SO-100/SO-101 datasets (Apache-2.0):
+- The arm follows its commands 3.4-4.0 frames late, the same in every episode of a dataset. 5 of 56 stacking episodes are bad (stubs or near-static); the other two datasets have none.
+- Dropping those 5 does not change a policy's held-out error. A command lag of 2-5 frames in a fifth of the demos does.
 
 | dataset | episodes | lag (frames at 30 fps) | flagged episodes |
 |---|---|---|---|
@@ -10,25 +12,33 @@ First result, three public SO-100/SO-101 datasets (Apache-2.0):
 | lerobot/svla_so100_stacking | 56 | 4 in 47/56 | 5 (ids 20, 37, 38, 39, 55) |
 | lerobot/svla_so101_pickplace | 50 | 4 in 50/50 | 0 |
 
-Sub-frame lag (parabola through the error around its minimum, `lag_subframe`): median 3.36 / 3.57 / 3.97 frames (112 / 119 / 132 ms) for the three rows, every episode within 3.31-3.43 / 3.50-3.70 / 3.95-4.01. The 4 stacking episodes at 3 frames sit at exactly 3.50, on the rounding line: one lag, not two groups.
-
-Flagged = shorter than 30 frames or idle for more than half the episode. Independent check: the gripper never moves (range 0.0) in exactly the 5 flagged stacking episodes; every other episode opens it by at least 18.09 (stacking) / 22.65 (pick-place) / 15.44 (SO-101 pick-place). The thresholds do not drive this: idle cutoff 0.1 / 0.2 / 0.4, idle span 10 / 15 / 30 frames and lag search 10 / 15 frames (18 settings, `sensitivity.py`) give the same flagged episodes and the same usual lag for every dataset. Numbers come from `runs/*_audit.json`; `tests/test_readme.py` checks this table against them.
-
-No jerky demos: among episodes of at least 30 frames, the highest p99 action jerk is 2.658 (pick-place) / 3.456 (stacking) / 5.321 (SO-101 pick-place), under 2x the dataset median (1.675 / 2.130 / 4.113).
-
-## Does dropping them help? (first, linear check)
-
 ![Held-out L1 vs share of damaged demos: lag rises, idle padding stays in the noise band](docs/dose.png)
 
+## The audit (`audit.py`)
 
-A ridge-regression policy (joint state and its last change -> action), trained with and without the 5 flagged stacking episodes and scored on the same clean held-out episodes (`drop_test.py`):
+- Flagged = shorter than 30 frames or idle for more than half the episode.
+- Lag = the shift that best aligns commanded and measured joints. Sub-frame lag (parabola through the error around its minimum, `lag_subframe`): median 3.36 / 3.57 / 3.97 frames (112 / 119 / 132 ms) for the three rows, every episode within 3.31-3.43 / 3.50-3.70 / 3.95-4.01. The 4 stacking episodes at 3 frames sit at exactly 3.50, on the rounding line: one lag, not two groups.
+- Independent check: the gripper never moves (range 0.0) in exactly the 5 flagged stacking episodes; every other episode opens it by at least 18.09 (stacking) / 22.65 (pick-place) / 15.44 (SO-101 pick-place).
+- Not a threshold artefact: idle cutoff 0.1 / 0.2 / 0.4, idle span 10 / 15 / 30 frames and lag search 10 / 15 frames (18 settings, `sensitivity.py`) give the same flagged episodes and the same usual lag for every dataset.
+- No jerky demos: among episodes of at least 30 frames, the highest p99 action jerk is 2.658 (pick-place) / 3.456 (stacking) / 5.321 (SO-101 pick-place), under 2x the dataset median (1.675 / 2.130 / 4.113).
+
+## Does dropping them help? (`drop_test.py`, linear check)
+
+A ridge-regression policy (joint state and its last change -> action), trained with and without the 5 flagged stacking episodes, scored on the same clean held-out episodes:
 
 | training set | episodes | held-out L1 (mean over 6 joints) | bootstrap std (50 resamples) |
 |---|---|---|---|
 | all | 45 | 0.9276 | 0.0051 |
 | flagged dropped | 40 | 0.9303 | 0.0069 |
 
-No effect: the gap (+0.0027) is inside 2 bootstrap std. The same check does see a real defect: delaying the actions of 10 / 20 / 40 % of the clean training demos by 5 frames raises held-out L1 from 0.9303 to 0.9562 / 1.0382 / 1.2149. Idle time, the defect behind the flags, does not: ending 10 / 20 / 40 % of the clean training demos with 60 frames of held pose gives 0.9245 / 0.9274 / 0.9248. Also dropping the 4 episodes whose lag is off the dataset's usual value (9 dropped in total, same held-out episodes): 0.9314, gap +0.0038, still inside 2 bootstrap std. How small a lag shows: with 20 % of demos delayed, the first delay outside the noise band is 2 / 3 / 5 frames (SO-100 pick-place / stacking / SO-101 pick-place); 1 extra frame raises the error on none of them, and on SO-101 1-2 frames even lower it (by 0.016). Limit: linear, state-only, offline; an image policy and a success rate on hardware are not tested.
+- No effect: the gap (+0.0027) is inside 2 bootstrap std. Also dropping the 4 episodes whose lag is off the dataset's usual value (9 dropped in total, same held-out episodes): 0.9314, gap +0.0038, still inside 2 bootstrap std.
+- The check does see a real defect: delaying the actions of 10 / 20 / 40 % of the clean training demos by 5 frames raises held-out L1 from 0.9303 to 0.9562 / 1.0382 / 1.2149.
+- Idle time, the defect behind the flags, does not: ending 10 / 20 / 40 % of the clean training demos with 60 frames of held pose gives 0.9245 / 0.9274 / 0.9248.
+- How small a lag shows: with 20 % of demos delayed, the first delay outside the noise band is 2 / 3 / 5 frames (SO-100 pick-place / stacking / SO-101 pick-place); 1 extra frame raises the error on none of them, and on SO-101 1-2 frames even lower it (by 0.016).
+
+Limit: linear, state-only, offline; an image policy and a success rate on hardware are not tested.
+
+Every number above comes from `runs/*.json`; `tests/test_readme.py` checks the README against them.
 
 ## Run
 

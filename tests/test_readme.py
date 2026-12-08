@@ -126,3 +126,24 @@ def test_shift_sweep_sentence_matches_json():
             gains = [clean - r["l1_mean"] for r in rows if r["shift"] in (1, 2)]
             assert all(g > band for g in gains) and f"(by {min(gains):.3f})" in readme
     assert f"is {' / '.join(map(str, first))} frames" in readme
+
+
+def test_headline_matches_json():
+    import statistics
+    readme = (ROOT / "README.md").read_text()
+    names = ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace")
+    med = []
+    for n in names:
+        rows = json.loads((ROOT / "runs" / f"{n}_audit.json").read_text())["per_episode"]
+        med.append(statistics.median(r["lag_subframe"] for r in rows if r["lag_subframe"] is not None))
+    assert f"commands {min(med):.1f}-{max(med):.1f} frames late" in readme
+    st = json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())
+    assert f"{len(flagged(st['per_episode']))} of {st['episodes']} stacking episodes are bad" in readme
+    first = []
+    for n in names:
+        j = json.loads((ROOT / "runs" / f"{n}_drop.json").read_text())
+        band = 2 * max(j["A_all"]["boot_l1_mean_std"][1], j["B_dropped"]["boot_l1_mean_std"][1])
+        clean = j["dose_lag_corrupted"][0]["l1_mean"]
+        first.append(next(r["shift"] for r in j["shift_sweep"]["rows"] if r["l1_mean"] - clean > band))
+        assert j["shift_sweep"]["frac"] == 0.2      # "a fifth of the demos"
+    assert f"lag of {min(first)}-{max(first)} frames in a fifth of the demos" in readme
