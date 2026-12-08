@@ -90,6 +90,27 @@
    "l1_mean": 1.29
   }
  ],
+ "shift_sweep": {
+  "frac": 0.2,
+  "rows": [
+   {
+    "shift": 1,
+    "l1_mean": 1.2903
+   },
+   {
+    "shift": 2,
+    "l1_mean": 1.2902
+   },
+   {
+    "shift": 3,
+    "l1_mean": 1.3091
+   },
+   {
+    "shift": 5,
+    "l1_mean": 1.4002
+   }
+  ]
+ },
  "drop_lag_outliers": {
   "test_episodes": [
    0,

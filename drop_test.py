@@ -123,6 +123,24 @@ def dose(eps, bad, seed=0, damage=corrupt):
     return rows
 
 
+SWEEP = (1, 2, 3, 5)   # action delay in frames, applied to SWEEP_FRAC of the clean training demos
+SWEEP_FRAC = 0.2
+
+
+def shift_sweep(eps, bad, seed=0):
+    """Held-out L1 when SWEEP_FRAC of clean training demos are delayed by each shift in SWEEP."""
+    clean = sorted(set(eps) - bad)
+    test = clean[::5]
+    train = sorted(set(clean) - set(test))
+    Xt, Yt = stack(eps, test)
+    rows = []
+    for k in SWEEP:
+        e = corrupt(eps, train, SWEEP_FRAC, np.random.default_rng(seed), shift=k)
+        X, Y = stack(e, train)
+        rows.append({"shift": k, "l1_mean": round(float(l1(fit(X, Y), Xt, Yt).mean()), 4)})
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("parquet")
@@ -133,10 +151,11 @@ def main():
            **run(eps := load_episodes(a.parquet), bad := flagged(rows)), "lag_shift": SHIFT,
            "dose_lag_corrupted": dose(eps, bad), "idle_pad": PAD,
            "dose_idle_padded": dose(eps, bad, damage=pad_idle)}
+    out["shift_sweep"] = {"frac": SWEEP_FRAC, "rows": shift_sweep(eps, bad)}
     out["drop_lag_outliers"] = run(eps, bad | lag_outliers(rows), test=out["test_episodes"])
     with open(f"runs/{a.name}_drop.json", "w") as f:
         json.dump(out, f, indent=1)
-    print({k: out[k] for k in ("delta_B_minus_A", "null", "dose_lag_corrupted", "dose_idle_padded", "drop_lag_outliers")})
+    print({k: out[k] for k in ("delta_B_minus_A", "null", "dose_lag_corrupted", "dose_idle_padded", "drop_lag_outliers", "shift_sweep")})
 
 
 if __name__ == "__main__":

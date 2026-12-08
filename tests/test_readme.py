@@ -107,3 +107,22 @@ def test_subframe_sentence_matches_json():
     want = (f"median {' / '.join(med)} frames ({' / '.join(ms)} ms) for the three rows, "
             f"every episode within {' / '.join(rng)}")
     assert want in readme, want
+
+
+def test_shift_sweep_sentence_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    first = []
+    for name in ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace"):
+        j = json.loads((ROOT / "runs" / f"{name}_drop.json").read_text())
+        band = 2 * max(j["A_all"]["boot_l1_mean_std"][1], j["B_dropped"]["boot_l1_mean_std"][1])
+        clean = j["dose_lag_corrupted"][0]["l1_mean"]
+        rows = j["shift_sweep"]["rows"]
+        assert j["shift_sweep"]["frac"] == 0.2
+        assert rows[0]["shift"] == 1 and rows[0]["l1_mean"] - clean < band       # 1 frame never raises the error
+        first.append(next(r["shift"] for r in rows if r["l1_mean"] - clean > band))
+        five = next(r for r in rows if r["shift"] == 5)["l1_mean"]
+        assert five == next(r for r in j["dose_lag_corrupted"] if r["frac"] == 0.2)["l1_mean"]   # same experiment, two paths
+        if name == "svla_so101_pickplace":
+            gains = [clean - r["l1_mean"] for r in rows if r["shift"] in (1, 2)]
+            assert all(g > band for g in gains) and f"(by {min(gains):.3f})" in readme
+    assert f"is {' / '.join(map(str, first))} frames" in readme
