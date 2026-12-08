@@ -58,9 +58,11 @@ def load_episodes(path):
 def audit(episodes):
     rows = []
     for ep, (a, s, ts) in sorted(episodes.items()):
+        idle = float(idle_mask(a, s).mean())
         rows.append({"episode": ep, "length": len(a),
-                     "idle_fraction": round(float(idle_mask(a, s).mean()), 4),
-                     "lag_frames": command_lag(a, s),
+                     "idle_fraction": round(idle, 4),
+                     # a mostly still episode has no motion to align: its argmin is noise (stacking ep 39 hit MAX_LAG)
+                     "lag_frames": None if idle > 0.5 else command_lag(a, s),
                      "gripper_range": round(float(np.ptp(s[:, GRIPPER])), 2)})
     return rows
 

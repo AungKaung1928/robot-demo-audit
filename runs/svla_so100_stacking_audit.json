@@ -14,7 +14,7 @@
  ],
  "idle_fraction_median": 0.08610000000000001,
  "lag_frames_median": 4.0,
- "lag_undefined_episodes": 2,
+ "lag_undefined_episodes": 5,
  "per_episode": [
   {
    "episode": 0,
@@ -286,14 +286,14 @@
    "episode": 38,
    "length": 28,
    "idle_fraction": 0.9643,
-   "lag_frames": 0,
+   "lag_frames": null,
    "gripper_range": 0.0
   },
   {
    "episode": 39,
    "length": 434,
    "idle_fraction": 0.9977,
-   "lag_frames": 10,
+   "lag_frames": null,
    "gripper_range": 0.0
   },
   {
@@ -405,7 +405,7 @@
    "episode": 55,
    "length": 141,
    "idle_fraction": 0.9929,
-   "lag_frames": 0,
+   "lag_frames": null,
    "gripper_range": 0.0
   }
  ]

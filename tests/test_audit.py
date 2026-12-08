@@ -48,3 +48,11 @@ def test_gripper_range_field():
     a, s = _episode()
     s[:, 5] = 7.0
     assert audit({0: (a, s, None)})[0]["gripper_range"] == 0.0
+
+
+def test_mostly_idle_episode_has_no_lag():
+    from audit import audit
+    a, s = _episode(n=300, lag=3, idle=(50, 300))
+    assert audit({0: (a, s, None)})[0]["lag_frames"] is None
+    a, s = _episode(n=300, lag=3)
+    assert audit({0: (a, s, None)})[0]["lag_frames"] == 3
