@@ -73,3 +73,18 @@ def test_lag_outlier_sentence_matches_json():
     assert o["test_episodes"] == j["test_episodes"] and o["null"]
     want = f"({len(o['dropped'])} dropped in total, same held-out episodes): {o['B_dropped']['l1_mean']:.4f}, gap {o['delta_B_minus_A']:+.4f}"
     assert want in readme, want
+
+
+def test_sensitivity_sentence_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    j = json.loads((ROOT / "runs" / "sensitivity.json").read_text())
+    g = j["grid"]
+    n = len(g["idle_thr"]) * len(g["idle_min"]) * len(g["max_lag"])
+    assert f"({n} settings, `sensitivity.py`)" in readme
+    assert " / ".join(map(str, g["idle_thr"])) in readme and " / ".join(map(str, g["idle_min"])) in readme
+    for name, cells in j["datasets"].items():
+        assert len(cells) == n
+        audit_ = json.loads((ROOT / "runs" / f"{name}_audit.json").read_text())
+        base = [r["episode"] for r in audit_["per_episode"] if r["length"] < 30 or r["idle_fraction"] > 0.5]
+        assert all(c["flagged"] == base for c in cells), name
+        assert len({c["lag_mode"] for c in cells}) == 1 and cells[0]["lag_mode"] == int(audit_["lag_frames_median"])

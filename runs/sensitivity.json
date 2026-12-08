@@ -1,0 +1,566 @@
+{
+ "grid": {
+  "idle_thr": [
+   0.1,
+   0.2,
+   0.4
+  ],
+  "idle_min": [
+   10,
+   15,
+   30
+  ],
+  "max_lag": [
+   10,
+   15
+  ]
+ },
+ "datasets": {
+  "svla_so100_pickplace": [
+   {
+    "idle_thr": 0.1,
+    "idle_min": 10,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 10,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 15,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 15,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 30,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 30,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 10,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 10,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 15,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 15,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 30,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 30,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 10,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 10,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 15,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 15,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 30,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 30,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 3,
+    "lag_mode_count": 50
+   }
+  ],
+  "svla_so100_stacking": [
+   {
+    "idle_thr": 0.1,
+    "idle_min": 10,
+    "max_lag": 10,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 47
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 10,
+    "max_lag": 15,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 49
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 15,
+    "max_lag": 10,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 47
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 15,
+    "max_lag": 15,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 49
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 30,
+    "max_lag": 10,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 47
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 30,
+    "max_lag": 15,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 49
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 10,
+    "max_lag": 10,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 47
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 10,
+    "max_lag": 15,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 49
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 15,
+    "max_lag": 10,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 47
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 15,
+    "max_lag": 15,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 49
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 30,
+    "max_lag": 10,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 47
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 30,
+    "max_lag": 15,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 49
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 10,
+    "max_lag": 10,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 47
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 10,
+    "max_lag": 15,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 49
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 15,
+    "max_lag": 10,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 47
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 15,
+    "max_lag": 15,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 49
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 30,
+    "max_lag": 10,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 47
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 30,
+    "max_lag": 15,
+    "flagged": [
+     20,
+     37,
+     38,
+     39,
+     55
+    ],
+    "lag_mode": 4,
+    "lag_mode_count": 49
+   }
+  ],
+  "svla_so101_pickplace": [
+   {
+    "idle_thr": 0.1,
+    "idle_min": 10,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 10,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 15,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 15,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 30,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.1,
+    "idle_min": 30,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 10,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 10,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 15,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 15,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 30,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.2,
+    "idle_min": 30,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 10,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 10,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 15,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 15,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 30,
+    "max_lag": 10,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   },
+   {
+    "idle_thr": 0.4,
+    "idle_min": 30,
+    "max_lag": 15,
+    "flagged": [],
+    "lag_mode": 4,
+    "lag_mode_count": 50
+   }
+  ]
+ }
+}

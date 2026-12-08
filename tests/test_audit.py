@@ -72,3 +72,10 @@ def test_fps_ignores_one_frame_first_episode():
     t = np.arange(100) / 30.0
     eps = {0: (None, None, t[:1]), 1: (None, None, t)}
     assert dataset_fps(eps) == 30.0
+
+
+def test_sensitivity_cell_on_synthetic():
+    from sensitivity import one
+    eps = {0: (*_episode(lag=2), None), 1: (*_episode(n=20, lag=2), None)}
+    c = one(eps, 0.2, 15, 10)
+    assert c["flagged"] == [1] and c["lag_mode"] == 2
