@@ -52,6 +52,20 @@ def action_jerk_p99(action):
     return round(float(np.percentile(np.abs(np.diff(action, 2, axis=0)).max(1), 99)), 3)
 
 
+def command_lag_subframe(action, state, max_lag=MAX_LAG):
+    """command_lag refined by a parabola through the error at k-1, k, k+1; None at the search edge or too short."""
+    n = len(action)
+    if n <= 2 * max_lag:
+        return None
+    err = np.array([np.abs(state[k:n - max_lag + k] - action[:n - max_lag]).mean() for k in range(max_lag + 1)])
+    k = int(np.argmin(err))
+    if k == 0 or k == max_lag:
+        return None
+    a, b, c = err[k - 1], err[k], err[k + 1]
+    den = a - 2 * b + c
+    return round(float(k + 0.5 * (a - c) / den), 2) if den > 0 else float(k)
+
+
 def load_episodes(path):
     import pandas as pd
     d = pd.read_parquet(path, columns=["action", "observation.state", "episode_index", "timestamp"])
@@ -76,6 +90,7 @@ def audit(episodes):
                      "idle_fraction": round(idle, 4),
                      # a mostly still episode has no motion to align: its argmin is noise (stacking ep 39 hit MAX_LAG)
                      "lag_frames": None if idle > 0.5 else command_lag(a, s),
+                     "lag_subframe": None if idle > 0.5 else command_lag_subframe(a, s),
                      "gripper_range": round(float(np.ptp(s[:, GRIPPER])), 2),
                      "action_jerk_p99": action_jerk_p99(a)})
     return rows

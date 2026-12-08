@@ -88,3 +88,22 @@ def test_sensitivity_sentence_matches_json():
         base = [r["episode"] for r in audit_["per_episode"] if r["length"] < 30 or r["idle_fraction"] > 0.5]
         assert all(c["flagged"] == base for c in cells), name
         assert len({c["lag_mode"] for c in cells}) == 1 and cells[0]["lag_mode"] == int(audit_["lag_frames_median"])
+
+
+def test_subframe_sentence_matches_json():
+    import statistics
+    readme = (ROOT / "README.md").read_text()
+    med, rng, ms = [], [], []
+    for name in ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace"):
+        j = json.loads((ROOT / "runs" / f"{name}_audit.json").read_text())
+        v = [r["lag_subframe"] for r in j["per_episode"] if r["lag_subframe"] is not None]
+        m = statistics.median(v)
+        med.append(f"{m:.2f}")
+        rng.append(f"{min(v):.2f}-{max(v):.2f}")
+        ms.append(f"{1000 * m / j['fps']:.0f}")
+        if name == "svla_so100_stacking":
+            at3 = [r["lag_subframe"] for r in j["per_episode"] if r["lag_frames"] == 3]
+            assert len(at3) == 4 and all(x == 3.5 for x in at3)
+    want = (f"median {' / '.join(med)} frames ({' / '.join(ms)} ms) for the three rows, "
+            f"every episode within {' / '.join(rng)}")
+    assert want in readme, want

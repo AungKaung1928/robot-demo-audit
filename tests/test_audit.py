@@ -79,3 +79,12 @@ def test_sensitivity_cell_on_synthetic():
     eps = {0: (*_episode(lag=2), None), 1: (*_episode(n=20, lag=2), None)}
     c = one(eps, 0.2, 15, 10)
     assert c["flagged"] == [1] and c["lag_mode"] == 2
+
+
+def test_subframe_lag_recovers_a_half_frame():
+    from audit import command_lag_subframe
+    t = np.arange(400, dtype=float)
+    action = np.stack([np.sin(t / (9 + j)) * 20 for j in range(6)], 1)
+    state = np.stack([np.sin((t - 2.5) / (9 + j)) * 20 for j in range(6)], 1)
+    assert abs(command_lag_subframe(action, state) - 2.5) < 0.1
+    assert command_lag_subframe(action, action) is None          # minimum at the search edge (k = 0)
