@@ -1,0 +1,81 @@
+{
+ "dataset": "svla_so100_stacking",
+ "model": "ridge, state(t) + state(t)-state(t-1) -> action(t)",
+ "ridge": 0.001,
+ "boot": 50,
+ "test_episodes": [
+  0,
+  5,
+  10,
+  15,
+  21,
+  26,
+  31,
+  36,
+  44,
+  49,
+  54
+ ],
+ "dropped": [
+  20,
+  37,
+  38,
+  39,
+  55
+ ],
+ "A_all": {
+  "train_episodes": 45,
+  "train_frames": 17818,
+  "l1_per_joint": [
+   0.3672,
+   1.0179,
+   1.0659,
+   0.4317,
+   0.4899,
+   2.1931
+  ],
+  "l1_mean": 0.9276,
+  "boot_l1_mean_std": [
+   0.9328,
+   0.0051
+  ]
+ },
+ "B_dropped": {
+  "train_episodes": 40,
+  "train_frames": 17200,
+  "l1_per_joint": [
+   0.3657,
+   1.0218,
+   1.0745,
+   0.434,
+   0.4903,
+   2.1952
+  ],
+  "l1_mean": 0.9303,
+  "boot_l1_mean_std": [
+   0.9359,
+   0.0069
+  ]
+ },
+ "delta_B_minus_A": 0.0027,
+ "null": true,
+ "lag_shift": 5,
+ "dose_lag_corrupted": [
+  {
+   "frac": 0.0,
+   "l1_mean": 0.9303
+  },
+  {
+   "frac": 0.1,
+   "l1_mean": 0.9562
+  },
+  {
+   "frac": 0.2,
+   "l1_mean": 1.0382
+  },
+  {
+   "frac": 0.4,
+   "l1_mean": 1.2149
+  }
+ ]
+}

@@ -14,7 +14,16 @@ Flagged = shorter than 30 frames or idle for more than half the episode. Indepen
 
 No jerky demos: among episodes of at least 30 frames, the highest p99 action jerk is 2.658 (pick-place) / 3.456 (stacking) / 5.321 (SO-101 pick-place), under 2x the dataset median (1.675 / 2.130 / 4.113).
 
-Open question (not answered yet): does dropping flagged episodes change the success rate of a policy trained on the data?
+## Does dropping them help? (first, linear check)
+
+A ridge-regression policy (joint state and its last change -> action), trained with and without the 5 flagged stacking episodes and scored on the same clean held-out episodes (`drop_test.py`):
+
+| training set | episodes | held-out L1 (mean over 6 joints) | bootstrap std (50 resamples) |
+|---|---|---|---|
+| all | 45 | 0.9276 | 0.0051 |
+| flagged dropped | 40 | 0.9303 | 0.0069 |
+
+No effect: the gap (+0.0027) is inside 2 bootstrap std. The same check does see a real defect: delaying the actions of 10 / 20 / 40 % of the clean training demos by 5 frames raises held-out L1 from 0.9303 to 0.9562 / 1.0382 / 1.2149. Limit: linear, state-only, offline; an image policy and a success rate on hardware are not tested.
 
 ## Run
 
@@ -23,6 +32,7 @@ git clone <this repo> && cd robot-demo-audit
 uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
 curl -sL -o stacking.parquet https://huggingface.co/datasets/lerobot/svla_so100_stacking/resolve/main/data/chunk-000/file-000.parquet
 .venv/bin/python audit.py stacking.parquet --name svla_so100_stacking   # rewrites runs/svla_so100_stacking_audit.json; git diff shows no change
+.venv/bin/python drop_test.py stacking.parquet --name svla_so100_stacking   # with/without + lag-corruption rows, < 2 s on 1 core
 .venv/bin/python -m pytest -q tests
 ```
 

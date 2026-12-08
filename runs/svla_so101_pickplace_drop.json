@@ -1,0 +1,74 @@
+{
+ "dataset": "svla_so101_pickplace",
+ "model": "ridge, state(t) + state(t)-state(t-1) -> action(t)",
+ "ridge": 0.001,
+ "boot": 50,
+ "test_episodes": [
+  0,
+  5,
+  10,
+  15,
+  20,
+  25,
+  30,
+  35,
+  40,
+  45
+ ],
+ "dropped": [],
+ "A_all": {
+  "train_episodes": 40,
+  "train_frames": 9407,
+  "l1_per_joint": [
+   1.2855,
+   1.7081,
+   1.6204,
+   1.0856,
+   0.6326,
+   1.5044
+  ],
+  "l1_mean": 1.3061,
+  "boot_l1_mean_std": [
+   1.3099,
+   0.0058
+  ]
+ },
+ "B_dropped": {
+  "train_episodes": 40,
+  "train_frames": 9407,
+  "l1_per_joint": [
+   1.2855,
+   1.7081,
+   1.6204,
+   1.0856,
+   0.6326,
+   1.5044
+  ],
+  "l1_mean": 1.3061,
+  "boot_l1_mean_std": [
+   1.3099,
+   0.0058
+  ]
+ },
+ "delta_B_minus_A": 0.0,
+ "null": true,
+ "lag_shift": 5,
+ "dose_lag_corrupted": [
+  {
+   "frac": 0.0,
+   "l1_mean": 1.3061
+  },
+  {
+   "frac": 0.1,
+   "l1_mean": 1.3191
+  },
+  {
+   "frac": 0.2,
+   "l1_mean": 1.4002
+  },
+  {
+   "frac": 0.4,
+   "l1_mean": 1.7608
+  }
+ ]
+}

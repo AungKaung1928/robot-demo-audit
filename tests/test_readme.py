@@ -43,3 +43,15 @@ def test_jerk_sentence_matches_json():
         med = statistics.median(v)
         assert max(v) < 2 * med
         assert f"{max(v):.3f}" in readme and f"{med:.3f}" in readme
+
+
+def test_drop_section_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    j = json.loads((ROOT / "runs" / "svla_so100_stacking_drop.json").read_text())
+    for arm, label in (("A_all", "all"), ("B_dropped", "flagged dropped")):
+        a = j[arm]
+        assert f"| {label} | {a['train_episodes']} | {a['l1_mean']:.4f} | {a['boot_l1_mean_std'][1]:.4f} |" in readme
+    assert j["null"] and f"({j['delta_B_minus_A']:+.4f})" in readme
+    d = j["dose_lag_corrupted"]
+    assert " / ".join(f"{r['l1_mean']:.4f}" for r in d[1:]) in readme and f"from {d[0]['l1_mean']:.4f}" in readme
+    assert all(a["l1_mean"] < b["l1_mean"] for a, b in zip(d, d[1:]))

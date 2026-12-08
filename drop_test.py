@@ -1,0 +1,119 @@
+"""With/without check for flagged episodes, smallest form: a ridge-regression policy state(t), state(t-1) -> action(t).
+
+    python drop_test.py PATH/file-000.parquet --name svla_so100_stacking
+
+Arm A trains on every non-test episode, arm B drops the flagged ones (runs/<name>_audit.json rule:
+< 30 frames or > 50 % idle). Both are scored on the same clean held-out episodes (every 5th clean id),
+mean |action error| per joint in dataset units. Linear and state-only: a floor, not an image policy.
+Writes runs/<name>_drop.json.
+"""
+import argparse
+import json
+
+import numpy as np
+
+from audit import load_episodes
+
+RIDGE = 1e-3
+BOOT = 50        # bootstrap resamples of the training episodes, for the spread
+
+
+def flagged(rows):
+    return {r["episode"] for r in rows if r["length"] < 30 or r["idle_fraction"] > 0.5}
+
+
+def features(state):
+    prev = np.vstack([state[:1], state[:-1]])
+    return np.hstack([state, state - prev, np.ones((len(state), 1))])
+
+
+def stack(eps, ids):
+    ids = [i for i in ids if len(eps[i][0]) > 0]
+    return (np.vstack([features(eps[i][1]) for i in ids]), np.vstack([eps[i][0] for i in ids]))
+
+
+def fit(X, Y, ridge=RIDGE):
+    s = X.std(0) + 1e-8
+    s[-1] = 1.0
+    Xs = X / s
+    W = np.linalg.solve(Xs.T @ Xs + ridge * len(X) * np.eye(X.shape[1]), Xs.T @ Y)
+    return W / s[:, None]
+
+
+def l1(W, X, Y):
+    return np.abs(X @ W - Y).mean(0)
+
+
+def boot_l1(eps, ids, Xt, Yt, rng):
+    """l1_mean over BOOT resamples (with replacement) of the training episodes."""
+    out = []
+    for _ in range(BOOT):
+        X, Y = stack(eps, list(rng.choice(ids, len(ids))))
+        out.append(float(l1(fit(X, Y), Xt, Yt).mean()))
+    return np.array(out)
+
+
+def run(eps, bad, seed=0):
+    clean = sorted(set(eps) - bad)
+    test = clean[::5]
+    train_a = sorted(set(eps) - set(test))
+    train_b = sorted(set(train_a) - bad)
+    Xt, Yt = stack(eps, test)
+    out = {"test_episodes": test, "dropped": sorted(bad)}
+    for arm, ids in (("A_all", train_a), ("B_dropped", train_b)):
+        X, Y = stack(eps, ids)
+        e = l1(fit(X, Y), Xt, Yt)
+        out[arm] = {"train_episodes": len(ids), "train_frames": len(X),
+                    "l1_per_joint": [round(float(v), 4) for v in e], "l1_mean": round(float(e.mean()), 4)}
+        b = boot_l1(eps, ids, Xt, Yt, np.random.default_rng(seed))
+        out[arm]["boot_l1_mean_std"] = [round(float(b.mean()), 4), round(float(b.std()), 4)]
+    d = out["B_dropped"]["l1_mean"] - out["A_all"]["l1_mean"]
+    spread = max(out["A_all"]["boot_l1_mean_std"][1], out["B_dropped"]["boot_l1_mean_std"][1])
+    out["delta_B_minus_A"] = round(d, 4)
+    out["null"] = bool(abs(d) < 2 * spread)          # research/B_SPEC null rule: inside 2 std
+    return out
+
+
+DOSE = (0.1, 0.2, 0.4)
+SHIFT = 5        # frames the corrupted demos' actions are delayed against their state (lagged operator)
+
+
+def corrupt(eps, ids, frac, rng, shift=SHIFT):
+    """Copy of eps where frac of ids have action[t] replaced by action[t - shift] (first action held)."""
+    out = dict(eps)
+    for i in rng.choice(ids, int(round(frac * len(ids))), replace=False):
+        a, s, ts = eps[i]
+        out[i] = (np.vstack([np.repeat(a[:1], shift, 0), a[:-shift]]) if len(a) > shift else a, s, ts)
+    return out
+
+
+def dose(eps, bad, seed=0):
+    """Clean training set (flagged dropped), then lag-corrupt a growing fraction; same clean test episodes."""
+    clean = sorted(set(eps) - bad)
+    test = clean[::5]
+    train = sorted(set(clean) - set(test))
+    Xt, Yt = stack(eps, test)
+    rows = []
+    for f in (0.0, *DOSE):
+        e = corrupt(eps, train, f, np.random.default_rng(seed))
+        X, Y = stack(e, train)
+        rows.append({"frac": f, "l1_mean": round(float(l1(fit(X, Y), Xt, Yt).mean()), 4)})
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("parquet")
+    ap.add_argument("--name", required=True)
+    a = ap.parse_args()
+    rows = json.load(open(f"runs/{a.name}_audit.json"))["per_episode"]
+    out = {"dataset": a.name, "model": "ridge, state(t) + state(t)-state(t-1) -> action(t)", "ridge": RIDGE, "boot": BOOT,
+           **run(eps := load_episodes(a.parquet), bad := flagged(rows)), "lag_shift": SHIFT,
+           "dose_lag_corrupted": dose(eps, bad)}
+    with open(f"runs/{a.name}_drop.json", "w") as f:
+        json.dump(out, f, indent=1)
+    print({k: out[k] for k in ("delta_B_minus_A", "null", "dose_lag_corrupted")})
+
+
+if __name__ == "__main__":
+    main()
