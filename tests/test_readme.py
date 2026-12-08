@@ -29,6 +29,7 @@ def test_gripper_cross_check_matches_json():
     for name, n in (("svla_so100_stacking", 5), ("svla_so100_pickplace", 0), ("svla_so101_pickplace", 0)):
         rows = json.loads((ROOT / "runs" / f"{name}_audit.json").read_text())["per_episode"]
         still = [r["episode"] for r in rows if r["gripper_range"] == 0.0]
+        assert "the gripper never moves (range 0.0)" in readme
         assert still == flagged(rows) and len(still) == n
         moving = min(r["gripper_range"] for r in rows if r["gripper_range"] > 0)
         assert f"{moving:.2f}" in readme
@@ -103,7 +104,8 @@ def test_subframe_sentence_matches_json():
         ms.append(f"{1000 * m / j['fps']:.0f}")
         if name == "svla_so100_stacking":
             at3 = [r["lag_subframe"] for r in j["per_episode"] if r["lag_frames"] == 3]
-            assert len(at3) == 4 and all(x == 3.5 for x in at3)
+            assert len(at3) == 4 and all(x == at3[0] for x in at3)
+            assert f"The {len(at3)} stacking episodes at 3 frames sit at exactly {at3[0]:.2f}" in readme
     want = (f"median {' / '.join(med)} frames ({' / '.join(ms)} ms) for the three rows, "
             f"every episode within {' / '.join(rng)}")
     assert want in readme, want
