@@ -88,6 +88,8 @@ def test_subframe_lag_recovers_a_half_frame():
     state = np.stack([np.sin((t - 2.5) / (9 + j)) * 20 for j in range(6)], 1)
     assert abs(command_lag_subframe(action, state) - 2.5) < 0.1
     assert command_lag_subframe(action, action) is None          # minimum at the search edge (k = 0)
+    late = np.stack([np.sin((t - 12) / (9 + j)) * 20 for j in range(6)], 1)
+    assert command_lag_subframe(action, late) is None            # true lag past max_lag: minimum at k = max_lag
 
 
 def test_load_episodes_orders_frames(tmp_path):
