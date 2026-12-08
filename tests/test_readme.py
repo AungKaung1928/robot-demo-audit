@@ -1,0 +1,24 @@
+"""README table <-> runs/*_audit.json."""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def flagged(rows):
+    return [r["episode"] for r in rows if r["length"] < 30 or r["idle_fraction"] > 0.5]
+
+
+def test_table_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    for name in ("svla_so100_pickplace", "svla_so100_stacking"):
+        j = json.loads((ROOT / "runs" / f"{name}_audit.json").read_text())
+        rows = j["per_episode"]
+        lag = int(j["lag_frames_median"])
+        n_lag = sum(r["lag_frames"] == lag for r in rows)
+        f = flagged(rows)
+        cell = f"{len(f)} (ids {', '.join(map(str, f))})" if f else "0"
+        want = f"| lerobot/{name} | {j['episodes']} | {lag} in {n_lag}/{len(rows)} | {cell} |"
+        assert want in readme, want
+    assert re.search(r"at 30 fps", readme) and j["fps"] == 30.0

@@ -1,0 +1,43 @@
+import numpy as np
+
+from audit import command_lag, idle_mask
+
+
+def _episode(n=300, lag=0, idle=None, seed=0):
+    rng = np.random.default_rng(seed)
+    action = np.cumsum(rng.normal(0, 1.0, (n, 6)), axis=0)
+    if idle:
+        a, b = idle
+        action[a:b] = action[a]
+    state = np.vstack([np.repeat(action[:1], lag, 0), action[:n - lag]])
+    return action, state
+
+
+def test_known_lag_recovered_exactly():
+    for lag in range(0, 6):
+        assert command_lag(*_episode(lag=lag)) == lag
+
+
+def test_known_idle_span_recovered_exactly():
+    a, s = _episode(idle=(100, 160))
+    m = idle_mask(a, s)
+    # state follows action with lag 0: still from frame 101 to 159 (diffs of the held value)
+    assert np.flatnonzero(m).tolist() == list(range(101, 160))
+
+
+def test_short_pause_not_idle():
+    a, s = _episode(idle=(100, 110))
+    assert not idle_mask(a, s).any()
+
+
+def test_too_short_episode_has_no_lag():
+    a, s = _episode(n=15)
+    assert command_lag(a, s) is None
+    assert idle_mask(a[:1], s[:1]).tolist() == [False]
+
+
+def test_idle_min_length_boundary():
+    from audit import IDLE_MIN
+    # holding action over [100, 100+k+1) gives k still frames
+    assert idle_mask(*_episode(idle=(100, 100 + IDLE_MIN + 1))).sum() == IDLE_MIN
+    assert idle_mask(*_episode(idle=(100, 100 + IDLE_MIN))).sum() == 0

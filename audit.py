@@ -1,0 +1,91 @@
+"""Per-episode quality audit of a LeRobot v3 dataset, from its parquet only (no video).
+
+    python audit.py PATH/file-000.parquet --name svla_so100_pickplace
+
+Writes runs/<name>_audit.json: per episode length, idle fraction, command-to-state lag.
+"""
+import argparse
+import json
+
+import numpy as np
+
+IDLE_THR = 0.2   # max |per-frame change| of every action and state joint, in dataset units (degrees for SO-100)
+IDLE_MIN = 15    # frames; 0.5 s at 30 fps
+MAX_LAG = 10     # frames searched for the command-to-state lag
+
+
+def idle_mask(action, state, thr=IDLE_THR, min_len=IDLE_MIN):
+    """True on frames inside a run of >= min_len frames where neither action nor state moves more than thr."""
+    still = np.zeros(len(action), bool)
+    if len(action) > 1:
+        step = np.maximum(np.abs(np.diff(action, axis=0)).max(1), np.abs(np.diff(state, axis=0)).max(1))
+        still[1:] = step <= thr
+    mask = np.zeros_like(still)
+    t = 0
+    while t < len(still):
+        if still[t]:
+            e = t
+            while e < len(still) and still[e]:
+                e += 1
+            if e - t >= min_len:
+                mask[t:e] = True
+            t = e
+        else:
+            t += 1
+    return mask
+
+
+def command_lag(action, state, max_lag=MAX_LAG):
+    """Frames k minimising mean |state[t+k] - action[t]|; 1-frame resolution. None if the episode is too short."""
+    n = len(action)
+    if n <= 2 * max_lag:
+        return None
+    err = [np.abs(state[k:n - max_lag + k] - action[:n - max_lag]).mean() for k in range(max_lag + 1)]
+    return int(np.argmin(err))
+
+
+def load_episodes(path):
+    import pandas as pd
+    d = pd.read_parquet(path, columns=["action", "observation.state", "episode_index", "timestamp"])
+    out = {}
+    for ep, g in d.groupby("episode_index"):
+        out[int(ep)] = (np.stack(g["action"].to_numpy()), np.stack(g["observation.state"].to_numpy()),
+                        g["timestamp"].to_numpy())
+    return out
+
+
+def audit(episodes):
+    rows = []
+    for ep, (a, s, ts) in sorted(episodes.items()):
+        rows.append({"episode": ep, "length": len(a),
+                     "idle_fraction": round(float(idle_mask(a, s).mean()), 4),
+                     "lag_frames": command_lag(a, s)})
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("parquet")
+    ap.add_argument("--name", required=True)
+    a = ap.parse_args()
+    eps = load_episodes(a.parquet)
+    ts = next(iter(eps.values()))[2]
+    rows = audit(eps)
+    lags = [r["lag_frames"] for r in rows if r["lag_frames"] is not None]
+    summary = {"dataset": a.name, "episodes": len(rows),
+               "fps": round(float(1 / np.median(np.diff(ts))), 2) if len(ts) > 1 else None,
+               "params": {"idle_thr": IDLE_THR, "idle_min": IDLE_MIN, "max_lag": MAX_LAG},
+               "length_min_median_max": [int(min(r["length"] for r in rows)),
+                                         float(np.median([r["length"] for r in rows])),
+                                         int(max(r["length"] for r in rows))],
+               "idle_fraction_median": float(np.median([r["idle_fraction"] for r in rows])),
+               "lag_frames_median": float(np.median(lags)) if lags else None,
+               "lag_undefined_episodes": len(rows) - len(lags),
+               "per_episode": rows}
+    with open(f"runs/{a.name}_audit.json", "w") as f:
+        json.dump(summary, f, indent=1)
+    print({k: v for k, v in summary.items() if k != "per_episode"})
+
+
+if __name__ == "__main__":
+    main()
