@@ -37,13 +37,18 @@ def test_gripper_cross_check_matches_json():
 
 def test_jerk_sentence_matches_json():
     import statistics
-    readme = (ROOT / "README.md").read_text()
+    # the "No jerky demos" line itself: the outlier line below repeats 2.658 / 1.675, so a whole-README search misses edits here
+    line = next(l for l in (ROOT / "README.md").read_text().splitlines() if l.startswith("- No jerky demos:"))
+    maxes, meds = [], []
     for name in ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace"):
         rows = json.loads((ROOT / "runs" / f"{name}_audit.json").read_text())["per_episode"]
         v = [r["action_jerk_p99"] for r in rows if r["length"] >= 30]
         med = statistics.median(v)
         assert max(v) < 2 * med
-        assert f"{max(v):.3f}" in readme and f"{med:.3f}" in readme
+        maxes.append(f"{max(v):.3f}")
+        meds.append(f"{med:.3f}")
+    assert f"highest p99 action jerk is {maxes[0]} (pick-place) / {maxes[1]} (stacking) / {maxes[2]} (SO-101 pick-place)" in line
+    assert f"dataset median ({' / '.join(meds)})" in line
 
 
 def test_drop_section_matches_json():
