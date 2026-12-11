@@ -1,6 +1,6 @@
 import numpy as np
 
-from audit import command_lag, idle_mask
+from audit import command_lag, idle_mask, outliers, robust_outliers
 
 
 def _episode(n=300, lag=0, idle=None, seed=0):
@@ -143,3 +143,27 @@ def test_joint_order_from_dataset_metadata():
     for name, d in meta["datasets"].items():
         assert d["action"] == d["state"], name                 # lag compares action and state joint by joint
         assert "gripper" in d["state"][GRIPPER] and len(d["state"]) == 6, name
+
+
+def _rows(lengths, jerks, grips):
+    return [{"episode": i, "length": n, "idle_fraction": 0.1, "action_jerk_p99": j, "gripper_range": g}
+            for i, (n, j, g) in enumerate(zip(lengths, jerks, grips))]
+
+
+def test_planted_outliers_recovered():
+    rng = np.random.default_rng(0)
+    lengths = (400 + rng.normal(0, 20, 40)).round().tolist()
+    jerks = (1.7 + rng.normal(0, 0.2, 40)).tolist()
+    grips = (28 + rng.normal(0, 2, 40)).tolist()
+    lengths[7], jerks[12], grips[3] = 900, 6.0, 2.0
+    out = outliers(_rows(lengths, jerks, grips))
+    assert out == {"length": [7], "action_jerk_p99": [12], "gripper_never_closes": [3]}
+
+
+def test_degenerate_rows_excluded_and_zero_mad_flags_nothing():
+    rows = _rows([400] * 10 + [5], [1.7] * 11, [28.0] * 11)
+    rows[3]["idle_fraction"] = 0.9
+    rows[3]["length"] = 2000
+    # every kept length equal: MAD 0, no division, no flags; the short and the idle row are not judged here
+    assert outliers(rows) == {"length": [], "action_jerk_p99": [], "gripper_never_closes": []}
+    assert robust_outliers([1.0, 1.0, 1.0, 9.0]) == []

@@ -149,3 +149,21 @@ def test_headline_matches_json():
         first.append(next(r["shift"] for r in j["shift_sweep"]["rows"] if r["l1_mean"] - clean > band))
         assert j["shift_sweep"]["frac"] == 0.2      # "a fifth of the demos"
     assert f"lag of {min(first)}-{max(first)} frames in a fifth of the demos" in readme
+
+
+def test_outlier_sentence_matches_json():
+    import statistics
+    readme = (ROOT / "README.md").read_text()
+    j = {n: json.loads((ROOT / "runs" / f"{n}_audit.json").read_text())
+         for n in ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace")}
+    pp = j["svla_so100_pickplace"]
+    rows = {r["episode"]: r for r in pp["per_episode"]}
+    assert pp["outliers"]["length"] == [31] and pp["outliers"]["action_jerk_p99"] == [39]
+    assert f"episode 31 ({rows[31]['length']} frames, median {pp['length_min_median_max'][1]:.0f})" in readme
+    med = statistics.median(r["action_jerk_p99"] for r in pp["per_episode"] if r["length"] >= 30)
+    assert f"episode 39 (jerk {rows[39]['action_jerk_p99']:.3f}, median {med:.3f})" in readme
+    for n in ("svla_so100_stacking", "svla_so101_pickplace"):
+        assert j[n]["outliers"]["length"] == [] and j[n]["outliers"]["action_jerk_p99"] == []
+    assert j["svla_so100_stacking"]["outliers"]["gripper_never_closes"] == flagged(j["svla_so100_stacking"]["per_episode"])
+    assert j["svla_so100_pickplace"]["outliers"]["gripper_never_closes"] == []
+    assert j["svla_so101_pickplace"]["outliers"]["gripper_never_closes"] == []

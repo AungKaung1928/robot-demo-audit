@@ -21,6 +21,7 @@ Two results on three public SO-100/SO-101 datasets (Apache-2.0):
 - Independent check: the gripper never moves (range 0.0) in exactly the 5 flagged stacking episodes; every other episode opens it by at least 18.09 (stacking) / 22.65 (pick-place) / 15.44 (SO-101 pick-place).
 - Not a threshold artefact: idle cutoff 0.1 / 0.2 / 0.4, idle span 10 / 15 / 30 frames and lag search 10 / 15 frames (18 settings, `sensitivity.py`) give the same flagged episodes and the same usual lag for every dataset.
 - No jerky demos: among episodes of at least 30 frames, the highest p99 action jerk is 2.658 (pick-place) / 3.456 (stacking) / 5.321 (SO-101 pick-place), under 2x the dataset median (1.675 / 2.130 / 4.113).
+- Stricter outlier screen (`audit.outliers`, modified z-score > 3.5 on length and p99 jerk over the same episodes): flags only pick-place episode 31 (575 frames, median 380) and episode 39 (jerk 2.658, median 1.675); 0 in stacking and SO-101 pick-place. Gripper range under half the median flags exactly the 5 stacking episodes above. These are candidates to inspect on video, not proven bad demos.
 
 ## Does dropping them help? (`drop_test.py`, linear check)
 

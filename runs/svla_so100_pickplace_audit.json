@@ -5,7 +5,9 @@
  "params": {
   "idle_thr": 0.2,
   "idle_min": 15,
-  "max_lag": 10
+  "max_lag": 10,
+  "outlier_z": 3.5,
+  "grip_frac": 0.5
  },
  "length_min_median_max": [
   326,
@@ -15,6 +17,15 @@
  "idle_fraction_median": 0.1464,
  "lag_frames_median": 3.0,
  "lag_undefined_episodes": 0,
+ "outliers": {
+  "length": [
+   31
+  ],
+  "action_jerk_p99": [
+   39
+  ],
+  "gripper_never_closes": []
+ },
  "per_episode": [
   {
    "episode": 0,

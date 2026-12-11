@@ -2,7 +2,7 @@
 
     python audit.py PATH/file-000.parquet --name svla_so100_pickplace
 
-Writes runs/<name>_audit.json: per episode length, idle fraction, command-to-state lag.
+Writes runs/<name>_audit.json: per episode length, idle fraction, command-to-state lag; outlier episode ids.
 """
 import argparse
 import json
@@ -13,6 +13,8 @@ IDLE_THR = 0.2   # max |per-frame change| of every action and state joint, in da
 IDLE_MIN = 15    # frames; 0.5 s at 30 fps
 MAX_LAG = 10     # frames searched for the command-to-state lag
 GRIPPER = 5
+OUTLIER_Z = 3.5  # modified z-score cut, Iglewicz & Hoaglin (1993)
+GRIP_FRAC = 0.5  # gripper "never closes": range below this fraction of the dataset's median range
 
 
 def idle_mask(action, state, thr=IDLE_THR, min_len=IDLE_MIN):
@@ -66,6 +68,30 @@ def command_lag_subframe(action, state, max_lag=MAX_LAG):
     return round(float(k + 0.5 * (a - c) / den), 2) if den > 0 else float(k)
 
 
+def robust_outliers(values, z=OUTLIER_Z):
+    """Indices whose modified z-score 0.6745 * (x - median) / MAD exceeds z in absolute value; none when MAD is 0."""
+    v = np.asarray(values, float)
+    med = np.median(v)
+    mad = np.median(np.abs(v - med))
+    if mad == 0:
+        return []
+    return np.flatnonzero(np.abs(0.6745 * (v - med) / mad) > z).tolist()
+
+
+def outliers(rows, z=OUTLIER_Z, grip_frac=GRIP_FRAC):
+    """Episode ids flagged per metric. Length and jerk use only episodes that are not short (< 30 frames) or mostly
+    idle (> 0.5), which the table already flags; otherwise those few rows would set the median they are judged by."""
+    ok = [r for r in rows if r["length"] >= 30 and r["idle_fraction"] <= 0.5]
+    out = {}
+    for key in ("length", "action_jerk_p99"):
+        sub = [r for r in ok if r[key] is not None]
+        out[key] = sorted(sub[i]["episode"] for i in robust_outliers([r[key] for r in sub], z))
+    grip = [r for r in rows if r["gripper_range"] is not None]
+    med = np.median([r["gripper_range"] for r in grip]) if grip else 0.0
+    out["gripper_never_closes"] = sorted(r["episode"] for r in grip if r["gripper_range"] < grip_frac * med)
+    return out
+
+
 def load_episodes(path):
     import pandas as pd
     d = pd.read_parquet(path, columns=["action", "observation.state", "episode_index", "frame_index", "timestamp"])
@@ -107,13 +133,15 @@ def main():
     lags = [r["lag_frames"] for r in rows if r["lag_frames"] is not None]
     summary = {"dataset": a.name, "episodes": len(rows),
                "fps": dataset_fps(eps),
-               "params": {"idle_thr": IDLE_THR, "idle_min": IDLE_MIN, "max_lag": MAX_LAG},
+               "params": {"idle_thr": IDLE_THR, "idle_min": IDLE_MIN, "max_lag": MAX_LAG,
+                          "outlier_z": OUTLIER_Z, "grip_frac": GRIP_FRAC},
                "length_min_median_max": [int(min(r["length"] for r in rows)),
                                          float(np.median([r["length"] for r in rows])),
                                          int(max(r["length"] for r in rows))],
                "idle_fraction_median": float(np.median([r["idle_fraction"] for r in rows])),
                "lag_frames_median": float(np.median(lags)) if lags else None,
                "lag_undefined_episodes": len(rows) - len(lags),
+               "outliers": outliers(rows),
                "per_episode": rows}
     with open(f"runs/{a.name}_audit.json", "w") as f:
         json.dump(summary, f, indent=1, allow_nan=False)
