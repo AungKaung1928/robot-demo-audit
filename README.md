@@ -39,6 +39,8 @@ A ridge-regression policy (joint state and its last change -> action), trained w
 
 Limit: linear, state-only, offline; an image policy and a success rate on hardware are not tested.
 
+Seed 0 for every bootstrap and corruption draw (`drop_test.py` defaults), so a rerun rewrites the same `runs/*.json`; CPU only, one core.
+
 Every number above comes from `runs/*.json`; `tests/test_readme.py` checks the README against them.
 
 ## Run
