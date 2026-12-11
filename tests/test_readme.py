@@ -172,3 +172,12 @@ def test_outlier_sentence_matches_json():
     assert j["svla_so100_stacking"]["outliers"]["gripper_never_closes"] == flagged(j["svla_so100_stacking"]["per_episode"])
     assert j["svla_so100_pickplace"]["outliers"]["gripper_never_closes"] == []
     assert j["svla_so101_pickplace"]["outliers"]["gripper_never_closes"] == []
+
+
+def test_flagged_count_copies_match_json():
+    """Two sentences restate the number of flagged stacking episodes; each copy is checked in its own line."""
+    rows = json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())["per_episode"]
+    n = len(flagged(rows))
+    lines = (ROOT / "README.md").read_text().splitlines()
+    assert any(l.startswith(f"- Dropping those {n} does not change") for l in lines)
+    assert any(f"in exactly the {n} flagged stacking episodes" in l for l in lines)
