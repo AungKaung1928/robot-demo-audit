@@ -69,8 +69,10 @@ def command_lag_subframe(action, state, max_lag=MAX_LAG):
 
 
 def robust_outliers(values, z=OUTLIER_Z):
-    """Indices whose modified z-score 0.6745 * (x - median) / MAD exceeds z in absolute value; none when MAD is 0."""
+    """Indices whose modified z-score 0.6745 * (x - median) / MAD exceeds z in absolute value; none when there are no values or MAD is 0."""
     v = np.asarray(values, float)
+    if v.size == 0:
+        return []
     med = np.median(v)
     mad = np.median(np.abs(v - med))
     if mad == 0:

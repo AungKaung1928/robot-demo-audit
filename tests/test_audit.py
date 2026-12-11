@@ -167,3 +167,13 @@ def test_degenerate_rows_excluded_and_zero_mad_flags_nothing():
     # every kept length equal: MAD 0, no division, no flags; the short and the idle row are not judged here
     assert outliers(rows) == {"length": [], "action_jerk_p99": [], "gripper_never_closes": []}
     assert robust_outliers([1.0, 1.0, 1.0, 9.0]) == []
+
+
+def test_no_episode_to_judge_gives_empty_flags_without_warnings():
+    import warnings
+    rows = [{"episode": i, "length": 5, "idle_fraction": 0.1, "action_jerk_p99": None, "gripper_range": None}
+            for i in range(3)]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")   # numpy's empty-slice RuntimeWarning would fail here
+        assert outliers(rows) == {"length": [], "action_jerk_p99": [], "gripper_never_closes": []}
+        assert robust_outliers([]) == []
