@@ -53,6 +53,11 @@ def l1(W, X, Y):
     return np.abs(X @ W - Y).mean(0)
 
 
+def mse(W, X, Y):
+    """Squared error, the loss the ridge fit minimizes (L1 is the reported metric)."""
+    return round(float(((X @ W - Y) ** 2).mean()), 4)
+
+
 def boot_l1(eps, ids, Xt, Yt, rng):
     """l1_mean over BOOT resamples (with replacement) of the training episodes."""
     out = []
@@ -150,12 +155,15 @@ def shift_sweep(eps, bad, seed=0):
     test = clean[::5]
     train = sorted(set(clean) - set(test))
     Xt, Yt = stack(eps, test)
+    X, Y = stack(eps, train)
+    mse_clean = mse(fit(X, Y), Xt, Yt)
     rows = []
     for k in SWEEP:
         e = corrupt(eps, train, SWEEP_FRAC, np.random.default_rng(seed), shift=k)
         X, Y = stack(e, train)
-        rows.append({"shift": k, "l1_mean": round(float(l1(fit(X, Y), Xt, Yt).mean()), 4)})
-    return rows
+        W = fit(X, Y)
+        rows.append({"shift": k, "l1_mean": round(float(l1(W, Xt, Yt).mean()), 4), "mse": mse(W, Xt, Yt)})
+    return {"frac": SWEEP_FRAC, "mse_clean": mse_clean, "rows": rows}
 
 
 def main():
@@ -168,7 +176,7 @@ def main():
            **run(eps := load_episodes(a.parquet), bad := flagged(rows)), "lag_shift": SHIFT,
            "dose_lag_corrupted": dose(eps, bad), "idle_pad": PAD,
            "dose_idle_padded": dose(eps, bad, damage=pad_idle)}
-    out["shift_sweep"] = {"frac": SWEEP_FRAC, "rows": shift_sweep(eps, bad)}
+    out["shift_sweep"] = shift_sweep(eps, bad)
     out["held_out_splits"] = held_out_splits(eps, bad)
     out["drop_lag_outliers"] = run(eps, bad | lag_outliers(rows), test=out["test_episodes"])
     with open(f"runs/{a.name}_drop.json", "w") as f:

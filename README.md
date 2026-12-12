@@ -36,7 +36,7 @@ A ridge-regression policy (joint state and its last change -> action), trained w
 - Not one lucky split: the same comparison on all 5 disjoint held-out sets (every 5th clean episode, offsets 0-4) gives gaps +0.0027 / +0.0010 / +0.0009 / -0.0002 / +0.0019, each inside 2 bootstrap std (null in 5 of 5); the split above has the largest gap.
 - The check does see a real defect: delaying the actions of 10 / 20 / 40 % of the clean training demos by 5 frames raises held-out L1 from 0.9303 to 0.9562 / 1.0382 / 1.2149.
 - Idle time, the defect behind the flags, does not: ending 10 / 20 / 40 % of the clean training demos with 60 frames of held pose gives 0.9245 / 0.9274 / 0.9248.
-- How small a lag shows: with 20 % of demos delayed, the first delay outside the noise band is 2 / 3 / 5 frames (SO-100 pick-place / stacking / SO-101 pick-place); 1 extra frame raises the error on none of them, and on SO-101 1-2 frames even lower it (by 0.016).
+- How small a lag shows: with 20 % of demos delayed, the first delay outside the noise band is 2 / 3 / 5 frames (SO-100 pick-place / stacking / SO-101 pick-place); 1 extra frame raises the error on none of them, and on SO-101 1-2 frames even lower it (by 0.016). That gain is L1 only: squared error, the loss the fit minimizes, rises with every delay on all three (SO-101: 4.1799 clean, 4.2100 / 4.3367 at 1 / 2 frames), so it is no sign that delayed demos help.
 
 Limit: linear, state-only, offline; an image policy and a success rate on hardware are not tested.
 

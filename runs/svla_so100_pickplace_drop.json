@@ -92,22 +92,27 @@
  ],
  "shift_sweep": {
   "frac": 0.2,
+  "mse_clean": 1.1376,
   "rows": [
    {
     "shift": 1,
-    "l1_mean": 0.715
+    "l1_mean": 0.715,
+    "mse": 1.1473
    },
    {
     "shift": 2,
-    "l1_mean": 0.7278
+    "l1_mean": 0.7278,
+    "mse": 1.1844
    },
    {
     "shift": 3,
-    "l1_mean": 0.7513
+    "l1_mean": 0.7513,
+    "mse": 1.2538
    },
    {
     "shift": 5,
-    "l1_mean": 0.8242
+    "l1_mean": 0.8242,
+    "mse": 1.483
    }
   ]
  },

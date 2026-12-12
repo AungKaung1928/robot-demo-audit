@@ -132,6 +132,10 @@ def test_shift_sweep_sentence_matches_json():
         if name == "svla_so101_pickplace":
             gains = [clean - r["l1_mean"] for r in rows if r["shift"] in (1, 2)]
             assert all(g > band for g in gains) and f"(by {min(gains):.3f})" in readme
+            m = [j["shift_sweep"]["mse_clean"]] + [r["mse"] for r in rows if r["shift"] in (1, 2)]
+            assert "SO-101: {:.4f} clean, {:.4f} / {:.4f} at 1 / 2 frames".format(*m) in readme
+        mses = [j["shift_sweep"]["mse_clean"]] + [r["mse"] for r in rows]
+        assert all(a < b for a, b in zip(mses, mses[1:]))   # "rises with every delay on all three"
     assert f"is {' / '.join(map(str, first))} frames" in readme
 
 
