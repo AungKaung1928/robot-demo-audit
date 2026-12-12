@@ -250,3 +250,14 @@ def test_nonlinear_sentence_matches_json():
     d = st["dose_lag_corrupted"]
     assert f"raises it to {d[1]['l1_mean']:.4f} / {d[2]['l1_mean']:.4f}" in readme
     assert st["dropped"] == sorted(flagged(json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())["per_episode"]))
+
+
+def test_cnn_sentence_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    j = json.loads((ROOT / "runs" / "svla_so100_stacking_cnn.json").read_text())
+    a, b = j["A_all"], j["B_dropped"]
+    assert f"held-out L1 {a['l1_mean']:.4f} with all episodes, {b['l1_mean']:.4f} with the flagged ones dropped, gap {j['delta_B_minus_A']:+.4f} inside 2 seed std" in readme
+    assert j["null"] and abs(j["delta_B_minus_A"]) < 2 * max(a["l1_seed_std"], b["l1_seed_std"])
+    gaps = [rb["l1_mean"] - ra["l1_mean"] for ra, rb in zip(a["seeds"], b["seeds"])]
+    assert f"{len(a['seeds'])} seeds" in readme and "per seed " + " / ".join(f"{g:+.4f}" for g in gaps) in readme
+    assert j["dropped"] == sorted(flagged(json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())["per_episode"]))

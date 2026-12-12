@@ -2,3 +2,4 @@
 __pycache__/
 *.parquet
 docs/*_ep*.jpg
+*.npz

@@ -42,7 +42,9 @@ A ridge-regression policy (joint state and its last change -> action), trained w
 
 - Not a linear artefact (`nonlinear_check.py`, ridge on 512 random Fourier features, ~35 s on 1 core): held-out L1 falls to 0.8351 on stacking (linear 0.9276), yet dropping the flagged episodes still changes nothing (gap +0.0000 on stacking, -0.0004 on held-out sorting, both inside 2 bootstrap std), and delaying 20 / 40 % of the demos still raises it to 0.9606 / 1.1324.
 
-Limit: state-only, offline, linear and random-feature models; an image policy and a success rate on hardware are not tested.
+- Image policy too (`cnn_check.py`, small CNN on the 48x64 top-camera frame + state, 3 seeds, ~125 s per training run on 1 core): held-out L1 0.7967 with all episodes, 0.8015 with the flagged ones dropped, gap +0.0048 inside 2 seed std; per seed +0.0143 / +0.0091 / -0.0091.
+
+Limit: offline action error only; one small CNN, not ACT or a VLA; a success rate on hardware is not tested.
 
 Seed 0 for every bootstrap and corruption draw (`drop_test.py` defaults), so a rerun rewrites the same `runs/*.json`; CPU only, one core.
 
@@ -57,6 +59,7 @@ curl -sL -o stacking.parquet https://huggingface.co/datasets/lerobot/svla_so100_
 .venv/bin/python audit.py stacking.parquet --name svla_so100_stacking   # rewrites runs/svla_so100_stacking_audit.json; git diff shows no change
 .venv/bin/python drop_test.py stacking.parquet --name svla_so100_stacking   # with/without + lag-corruption rows, < 2 s on 1 core
 .venv/bin/python nonlinear_check.py stacking.parquet --name svla_so100_stacking   # nonlinear row, ~35 s
+# image row: uv pip install --python .venv/bin/python -r requirements-cnn.txt && .venv/bin/python cnn_check.py stacking.parquet --name svla_so100_stacking --frames frames.npz   # ~15 min, 1 core
 .venv/bin/python -m pytest -q tests
 # video frames: uv pip install --python .venv/bin/python -r requirements-video.txt && .venv/bin/python scripts/video_frames.py svla_so100_stacking   # HTTP range reads, no full video download
 # figure: uv pip install --python .venv/bin/python -r requirements-plot.txt && .venv/bin/python scripts/plot_dose.py

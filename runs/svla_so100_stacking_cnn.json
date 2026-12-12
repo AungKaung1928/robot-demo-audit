@@ -1,0 +1,70 @@
+{
+ "dataset": "svla_so100_stacking",
+ "model": "3-conv CNN on 48x64 top frame + state, target action - state, 20 epochs, Adam 0.001, batch 256, 1 thread",
+ "test_episodes": [
+  0,
+  5,
+  10,
+  15,
+  21,
+  26,
+  31,
+  36,
+  44,
+  49,
+  54
+ ],
+ "dropped": [
+  20,
+  37,
+  38,
+  39,
+  55
+ ],
+ "A_all": {
+  "train_episodes": 45,
+  "seeds": [
+   {
+    "seed": 0,
+    "l1_mean": 0.7981,
+    "mse": 1.8682
+   },
+   {
+    "seed": 1,
+    "l1_mean": 0.7877,
+    "mse": 1.7857
+   },
+   {
+    "seed": 2,
+    "l1_mean": 0.8044,
+    "mse": 2.0274
+   }
+  ],
+  "l1_mean": 0.7967,
+  "l1_seed_std": 0.0069
+ },
+ "B_dropped": {
+  "train_episodes": 40,
+  "seeds": [
+   {
+    "seed": 0,
+    "l1_mean": 0.8124,
+    "mse": 1.842
+   },
+   {
+    "seed": 1,
+    "l1_mean": 0.7968,
+    "mse": 1.8654
+   },
+   {
+    "seed": 2,
+    "l1_mean": 0.7953,
+    "mse": 1.8342
+   }
+  ],
+  "l1_mean": 0.8015,
+  "l1_seed_std": 0.0077
+ },
+ "delta_B_minus_A": 0.0048,
+ "null": true
+}
