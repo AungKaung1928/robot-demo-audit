@@ -197,3 +197,8 @@ def test_split_sentence_matches_json():
     assert f"(null in {s['null_count']} of {s['k']})" in readme and s["null_count"] == s["k"]
     assert "the split above has the largest gap" in readme
     assert gaps[0] == j["delta_B_minus_A"] and max(gaps) == gaps[0]
+
+
+def test_outlier_cut_matches_code():
+    from audit import OUTLIER_Z
+    assert f"modified z-score > {OUTLIER_Z}" in (ROOT / "README.md").read_text()
