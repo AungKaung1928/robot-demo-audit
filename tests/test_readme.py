@@ -230,3 +230,9 @@ def test_held_out_sorting_sentence_matches_json():
     jerk = j["outliers"]["action_jerk_p99"]
     assert f"Its {len(jerk)} jerk outliers ({', '.join(map(str, jerk))}) finish the sort" in readme
     assert f"svla_so100_sorting {','.join(map(str, bad + jerk))}`" in readme
+    d = json.loads((ROOT / "runs" / "svla_so100_sorting_drop.json").read_text())
+    sp = d["held_out_splits"]
+    assert d["dropped"] == bad and d["null"] and sp["null_count"] == sp["k"]
+    assert f"gap {d['delta_B_minus_A']:+.4f}, null on {sp['null_count']} of {sp['k']} held-out splits" in readme
+    dose = d["dose_lag_corrupted"]
+    assert f"raises L1 from {dose[0]['l1_mean']:.4f} to " + " / ".join(f"{r['l1_mean']:.4f}" for r in dose[1:]) in readme
