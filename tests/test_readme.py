@@ -261,3 +261,7 @@ def test_cnn_sentence_matches_json():
     gaps = [rb["l1_mean"] - ra["l1_mean"] for ra, rb in zip(a["seeds"], b["seeds"])]
     assert f"{len(a['seeds'])} seeds" in readme and "per seed " + " / ".join(f"{g:+.4f}" for g in gaps) in readme
     assert j["dropped"] == sorted(flagged(json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())["per_episode"]))
+    d = j["dose_lag_corrupted"]
+    assert d[0]["l1_mean"] == b["seeds"][0]["l1_mean"]          # 0 % row is arm B, seed 0 (same training set)
+    assert f"raises its L1 from {d[0]['l1_mean']:.4f} to " + " / ".join(f"{r['l1_mean']:.4f}" for r in d[1:]) in readme
+    assert all(r["l1_mean"] - d[0]["l1_mean"] > 2 * b["l1_seed_std"] for r in d[1:])   # "it does see lag"

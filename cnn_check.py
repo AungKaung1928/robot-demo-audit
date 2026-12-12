@@ -15,12 +15,13 @@ import torch
 import torch.nn as nn
 
 from audit import load_episodes
-from drop_test import features, flagged
+from drop_test import corrupt, features, flagged
 
 HF = "https://huggingface.co/datasets/lerobot/{}/resolve/main/"
 CAM = "observation.images.top"
 H, W, FPS = 48, 64, 30
 EPOCHS, BATCH, LR = 20, 256, 1e-3
+DOSE = (0.2, 0.4)
 
 
 def decode(name, out):
@@ -69,11 +70,11 @@ def main():
     train_a = sorted(set(eps) - set(test))
     train_b = sorted(set(train_a) - bad)
 
-    def data(ids):
-        ids = [i for i in ids if len(eps[i][0])]
+    def data(ids, e=eps):
+        ids = [i for i in ids if len(e[i][0])]
         fi = np.concatenate([np.clip(start[i] + np.round(eps[i][2] * FPS).astype(int), 0, len(frames) - 1) for i in ids])
-        st = np.vstack([features(eps[i][1])[:, :-1] for i in ids]).astype(np.float32)
-        return fi, st, np.vstack([eps[i][0] for i in ids]).astype(np.float32) - st[:, :eps[ids[0]][1].shape[1]]
+        st = np.vstack([features(e[i][1])[:, :-1] for i in ids]).astype(np.float32)
+        return fi, st, np.vstack([e[i][0] for i in ids]).astype(np.float32) - st[:, :e[ids[0]][1].shape[1]]
 
     da = data(train_a)
     sm, ss = da[1].mean(0), da[1].std(0) + 1e-6
@@ -83,10 +84,10 @@ def main():
     def batch(d, k):
         return torch.from_numpy(frames[d[0][k]]).permute(0, 3, 1, 2).float() / 255, torch.from_numpy((d[1][k] - sm) / ss)
 
-    def train_eval(ids, seed):
+    def train_eval(ids, seed, e=eps):
         torch.manual_seed(seed)
         rng = np.random.default_rng(seed)
-        d = data(ids)
+        d = data(ids, e)
         net = Net(d[1].shape[1], d[2].shape[1])
         opt = torch.optim.Adam(net.parameters(), LR)
         for _ in range(EPOCHS):
@@ -109,9 +110,13 @@ def main():
         out[arm] = {"train_episodes": len(ids), "seeds": rows, "l1_mean": round(float(np.mean(l1s)), 4), "l1_seed_std": round(float(np.std(l1s)), 4)}
     out["delta_B_minus_A"] = round(out["B_dropped"]["l1_mean"] - out["A_all"]["l1_mean"], 4)
     out["null"] = bool(abs(out["delta_B_minus_A"]) < 2 * max(out["A_all"]["l1_seed_std"], out["B_dropped"]["l1_seed_std"]))
+    # lag dose, seed 0: delay the actions of a share of the clean training demos (drop_test.corrupt); 0 % is arm B seed 0
+    s0 = int(a.seeds.split(",")[0])
+    out["dose_lag_corrupted"] = [{"frac": 0.0, "l1_mean": out["B_dropped"]["seeds"][0]["l1_mean"]}] + [
+        {"frac": f, "l1_mean": train_eval(train_b, s0, corrupt(eps, train_b, f, np.random.default_rng(0)))["l1_mean"]} for f in DOSE]
     with open(f"runs/{a.name}_cnn.json", "w") as f:
         json.dump(out, f, indent=1, allow_nan=False)
-    print({k: out[k] for k in ("A_all", "B_dropped", "delta_B_minus_A", "null")})
+    print({k: out[k] for k in ("A_all", "B_dropped", "delta_B_minus_A", "null", "dose_lag_corrupted")})
 
 
 if __name__ == "__main__":

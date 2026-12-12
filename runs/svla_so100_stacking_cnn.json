@@ -66,5 +66,19 @@
   "l1_seed_std": 0.0077
  },
  "delta_B_minus_A": 0.0048,
- "null": true
+ "null": true,
+ "dose_lag_corrupted": [
+  {
+   "frac": 0.0,
+   "l1_mean": 0.8124
+  },
+  {
+   "frac": 0.2,
+   "l1_mean": 1.0487
+  },
+  {
+   "frac": 0.4,
+   "l1_mean": 1.3066
+  }
+ ]
 }
