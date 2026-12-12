@@ -202,3 +202,12 @@ def test_split_sentence_matches_json():
 def test_outlier_cut_matches_code():
     from audit import OUTLIER_Z
     assert f"modified z-score > {OUTLIER_Z}" in (ROOT / "README.md").read_text()
+
+
+def test_video_check_covers_exactly_the_flagged_episodes():
+    readme = (ROOT / "README.md").read_text()
+    rows = json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())["per_episode"]
+    n = len(flagged(rows))
+    assert f"Video check of the {n} flagged stacking episodes" in readme
+    assert "docs/svla_so100_stacking_flagged_frames.jpg" in readme
+    assert (ROOT / "docs" / "svla_so100_stacking_flagged_frames.jpg").exists()
