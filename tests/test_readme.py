@@ -217,3 +217,16 @@ def test_video_check_covers_exactly_the_flagged_episodes():
     sample = sorted(random.Random(0).sample(clean, 5))          # scripts/video_frames.py SAMPLE, seed 0
     assert f"(seed 0: {', '.join(map(str, sample))}) end stacked" in readme
     assert f"{1 + n + len(sample)} of {len(rows)} episodes" in readme
+
+
+def test_held_out_sorting_sentence_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    j = json.loads((ROOT / "runs" / "svla_so100_sorting_audit.json").read_text())
+    rows = {r["episode"]: r for r in j["per_episode"]}
+    bad = sorted(flagged(j["per_episode"]))
+    assert f"(SO-100 sorting, {j['episodes']} episodes, same rules): flags episodes {bad[0]} and {bad[1]}" in readme and len(bad) == 2
+    assert "(idle " + " / ".join(f"{100 * rows[e]['idle_fraction']:.1f} %" for e in bad) + ", gripper never moves)" in readme
+    assert all(rows[e]["gripper_range"] == 0 for e in bad)
+    jerk = j["outliers"]["action_jerk_p99"]
+    assert f"Its {len(jerk)} jerk outliers ({', '.join(map(str, jerk))}) finish the sort" in readme
+    assert f"svla_so100_sorting {','.join(map(str, bad + jerk))}`" in readme
