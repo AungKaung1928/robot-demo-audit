@@ -211,3 +211,9 @@ def test_video_check_covers_exactly_the_flagged_episodes():
     assert f"Video check of the {n} flagged stacking episodes" in readme
     assert "docs/svla_so100_stacking_flagged_frames.jpg" in readme
     assert (ROOT / "docs" / "svla_so100_stacking_flagged_frames.jpg").exists()
+    import random
+    bad = set(flagged(rows))
+    clean = sorted(r["episode"] for r in rows if r["episode"] not in bad and r["episode"] != 0)
+    sample = sorted(random.Random(0).sample(clean, 5))          # scripts/video_frames.py SAMPLE, seed 0
+    assert f"(seed 0: {', '.join(map(str, sample))}) end stacked" in readme
+    assert f"{1 + n + len(sample)} of {len(rows)} episodes" in readme
