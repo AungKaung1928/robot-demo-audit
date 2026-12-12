@@ -181,3 +181,15 @@ def test_flagged_count_copies_match_json():
     lines = (ROOT / "README.md").read_text().splitlines()
     assert any(l.startswith(f"- Dropping those {n} does not change") for l in lines)
     assert any(f"in exactly the {n} flagged stacking episodes" in l for l in lines)
+
+
+def test_split_sentence_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    j = json.loads((ROOT / "runs" / "svla_so100_stacking_drop.json").read_text())
+    s = j["held_out_splits"]
+    gaps = [r["delta_B_minus_A"] for r in s["rows"]]
+    assert f"all {s['k']} disjoint held-out sets" in readme
+    assert "gives gaps " + " / ".join(f"{g:+.4f}" for g in gaps) in readme
+    assert f"(null in {s['null_count']} of {s['k']})" in readme and s["null_count"] == s["k"]
+    assert "the split above has the largest gap" in readme
+    assert gaps[0] == j["delta_B_minus_A"] and max(gaps) == gaps[0]

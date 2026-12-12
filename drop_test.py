@@ -85,6 +85,21 @@ def run(eps, bad, seed=0, test=None):
     return out
 
 
+SPLITS = 5
+
+
+def held_out_splits(eps, bad, seed=0, k=SPLITS):
+    """Repeat run() on the k disjoint held-out sets clean[i::k]: is the drop verdict a property of one split?"""
+    clean = sorted(set(eps) - bad)
+    rows = []
+    for i in range(k):
+        r = run(eps, bad, seed=seed, test=clean[i::k])
+        rows.append({"split": i, "test_episodes": len(r["test_episodes"]), "delta_B_minus_A": r["delta_B_minus_A"],
+                     "spread_2std": round(2 * max(r["A_all"]["boot_l1_mean_std"][1], r["B_dropped"]["boot_l1_mean_std"][1]), 4),
+                     "null": r["null"]})
+    return {"k": k, "null_count": sum(r["null"] for r in rows), "rows": rows}
+
+
 DOSE = (0.1, 0.2, 0.4)
 SHIFT = 5        # frames the corrupted demos' actions are delayed against their state (lagged operator)
 
@@ -154,10 +169,11 @@ def main():
            "dose_lag_corrupted": dose(eps, bad), "idle_pad": PAD,
            "dose_idle_padded": dose(eps, bad, damage=pad_idle)}
     out["shift_sweep"] = {"frac": SWEEP_FRAC, "rows": shift_sweep(eps, bad)}
+    out["held_out_splits"] = held_out_splits(eps, bad)
     out["drop_lag_outliers"] = run(eps, bad | lag_outliers(rows), test=out["test_episodes"])
     with open(f"runs/{a.name}_drop.json", "w") as f:
         json.dump(out, f, indent=1, allow_nan=False)
-    print({k: out[k] for k in ("delta_B_minus_A", "null", "dose_lag_corrupted", "dose_idle_padded", "drop_lag_outliers", "shift_sweep")})
+    print({k: out[k] for k in ("delta_B_minus_A", "null", "dose_lag_corrupted", "dose_idle_padded", "drop_lag_outliers", "shift_sweep", "held_out_splits")})
 
 
 if __name__ == "__main__":

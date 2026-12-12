@@ -62,3 +62,12 @@ def test_lag_outliers_and_fixed_test_set():
 def test_lag_outliers_with_no_defined_lag():
     from drop_test import lag_outliers
     assert lag_outliers([{"episode": 0, "lag_frames": None}, {"episode": 1, "lag_frames": None}]) == set()
+
+
+def test_held_out_splits_cover_every_clean_episode_once():
+    from drop_test import held_out_splits
+    eps, _ = _eps(n_eps=12)
+    out = held_out_splits(eps, {0, 1}, k=5)
+    assert out["k"] == 5 and len(out["rows"]) == 5
+    assert sum(r["test_episodes"] for r in out["rows"]) == 10       # 12 episodes - 2 dropped
+    assert out["null_count"] == sum(r["null"] for r in out["rows"])

@@ -111,6 +111,47 @@
    }
   ]
  },
+ "held_out_splits": {
+  "k": 5,
+  "null_count": 5,
+  "rows": [
+   {
+    "split": 0,
+    "test_episodes": 10,
+    "delta_B_minus_A": 0.0,
+    "spread_2std": 0.0116,
+    "null": true
+   },
+   {
+    "split": 1,
+    "test_episodes": 10,
+    "delta_B_minus_A": 0.0,
+    "spread_2std": 0.0144,
+    "null": true
+   },
+   {
+    "split": 2,
+    "test_episodes": 10,
+    "delta_B_minus_A": 0.0,
+    "spread_2std": 0.01,
+    "null": true
+   },
+   {
+    "split": 3,
+    "test_episodes": 10,
+    "delta_B_minus_A": 0.0,
+    "spread_2std": 0.0128,
+    "null": true
+   },
+   {
+    "split": 4,
+    "test_episodes": 10,
+    "delta_B_minus_A": 0.0,
+    "spread_2std": 0.0126,
+    "null": true
+   }
+  ]
+ },
  "drop_lag_outliers": {
   "test_episodes": [
    0,

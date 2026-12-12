@@ -33,6 +33,7 @@ A ridge-regression policy (joint state and its last change -> action), trained w
 | flagged dropped | 40 | 0.9303 | 0.0069 |
 
 - No effect: the gap (+0.0027) is inside 2 bootstrap std. Also dropping the 4 episodes whose lag is off the dataset's usual value (9 dropped in total, same held-out episodes): 0.9314, gap +0.0038, still inside 2 bootstrap std.
+- Not one lucky split: the same comparison on all 5 disjoint held-out sets (every 5th clean episode, offsets 0-4) gives gaps +0.0027 / +0.0010 / +0.0009 / -0.0002 / +0.0019, each inside 2 bootstrap std (null in 5 of 5); the split above has the largest gap.
 - The check does see a real defect: delaying the actions of 10 / 20 / 40 % of the clean training demos by 5 frames raises held-out L1 from 0.9303 to 0.9562 / 1.0382 / 1.2149.
 - Idle time, the defect behind the flags, does not: ending 10 / 20 / 40 % of the clean training demos with 60 frames of held pose gives 0.9245 / 0.9274 / 0.9248.
 - How small a lag shows: with 20 % of demos delayed, the first delay outside the noise band is 2 / 3 / 5 frames (SO-100 pick-place / stacking / SO-101 pick-place); 1 extra frame raises the error on none of them, and on SO-101 1-2 frames even lower it (by 0.016).
