@@ -236,3 +236,17 @@ def test_held_out_sorting_sentence_matches_json():
     assert f"gap {d['delta_B_minus_A']:+.4f}, null on {sp['null_count']} of {sp['k']} held-out splits" in readme
     dose = d["dose_lag_corrupted"]
     assert f"raises L1 from {dose[0]['l1_mean']:.4f} to " + " / ".join(f"{r['l1_mean']:.4f}" for r in dose[1:]) in readme
+
+
+def test_nonlinear_sentence_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    st = json.loads((ROOT / "runs" / "svla_so100_stacking_nonlinear.json").read_text())
+    so = json.loads((ROOT / "runs" / "svla_so100_sorting_nonlinear.json").read_text())
+    lin = json.loads((ROOT / "runs" / "svla_so100_stacking_drop.json").read_text())
+    assert f"held-out L1 falls to {st['A_all']['l1_mean']:.4f} on stacking (linear {lin['A_all']['l1_mean']:.4f})" in readme
+    assert st["A_all"]["l1_mean"] < lin["A_all"]["l1_mean"]
+    assert f"(gap {st['delta_B_minus_A']:+.4f} on stacking, {so['delta_B_minus_A']:+.4f} on held-out sorting" in readme
+    assert st["null"] and so["null"]
+    d = st["dose_lag_corrupted"]
+    assert f"raises it to {d[1]['l1_mean']:.4f} / {d[2]['l1_mean']:.4f}" in readme
+    assert st["dropped"] == sorted(flagged(json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())["per_episode"]))

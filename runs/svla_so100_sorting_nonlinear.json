@@ -1,0 +1,47 @@
+{
+ "dataset": "svla_so100_sorting",
+ "model": "ridge on 512 random Fourier features (gamma 0.5) + linear state features",
+ "boot": 20,
+ "test_episodes": [
+  0,
+  5,
+  11,
+  16,
+  21,
+  27,
+  32,
+  37,
+  42,
+  47
+ ],
+ "dropped": [
+  8,
+  23
+ ],
+ "A_all": {
+  "train_episodes": 42,
+  "l1_mean": 0.6868,
+  "boot_std": 0.0063
+ },
+ "B_dropped": {
+  "train_episodes": 40,
+  "l1_mean": 0.6864,
+  "boot_std": 0.0059
+ },
+ "delta_B_minus_A": -0.0004,
+ "null": true,
+ "dose_lag_corrupted": [
+  {
+   "frac": 0.0,
+   "l1_mean": 0.6864
+  },
+  {
+   "frac": 0.2,
+   "l1_mean": 0.8274
+  },
+  {
+   "frac": 0.4,
+   "l1_mean": 1.0921
+  }
+ ]
+}
