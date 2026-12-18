@@ -1,7 +1,7 @@
 """Does the drop-test null survive an image policy? A small CNN on the top-camera frame (48x64) plus joint state, trained
 to predict action - state, with and without the flagged episodes, 3 seeds, same held-out episodes as drop_test.py.
 
-usage: python cnn_check.py <parquet> --name svla_so100_stacking --frames <cache.npz>   ->  runs/<name>_cnn.json
+usage: python cnn_check.py <parquet> --name svla_so100_stacking --frames <cache.npz> [--chunk K]   ->  runs/<name>_cnn[_chunkK].json
 First run decodes the top video over HTTP into the cache (~150 s, 1 core); each training run ~125 s on 1 core."""
 import argparse
 import io
@@ -55,8 +55,12 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--frames", required=True)
     ap.add_argument("--seeds", default="0,1,2")
+    ap.add_argument("--chunk", type=int, default=1, help="predict actions t..t+K-1 (ACT-style chunk); 1 = single action")
+    ap.add_argument("--epochs", type=int, default=EPOCHS)
+    ap.add_argument("--threads", type=int, default=1)
     a = ap.parse_args()
-    torch.set_num_threads(1)
+    torch.set_num_threads(a.threads)
+    K = a.chunk
     if not os.path.exists(a.frames):
         decode(a.name, a.frames)
     frames = np.load(a.frames)["frames"]
@@ -74,7 +78,10 @@ def main():
         ids = [i for i in ids if len(e[i][0])]
         fi = np.concatenate([np.clip(start[i] + np.round(eps[i][2] * FPS).astype(int), 0, len(frames) - 1) for i in ids])
         st = np.vstack([features(e[i][1])[:, :-1] for i in ids]).astype(np.float32)
-        return fi, st, np.vstack([e[i][0] for i in ids]).astype(np.float32) - st[:, :e[ids[0]][1].shape[1]]
+        # target row t = actions t..t+K-1 of the same episode (last action repeated past the end), minus state t
+        act = np.vstack([np.hstack([e[i][0][np.minimum(np.arange(len(e[i][0])) + j, len(e[i][0]) - 1)] for j in range(K)])
+                         for i in ids]).astype(np.float32)
+        return fi, st, act - np.tile(st[:, :e[ids[0]][1].shape[1]], K)
 
     da = data(train_a)
     sm, ss = da[1].mean(0), da[1].std(0) + 1e-6
@@ -88,9 +95,9 @@ def main():
         torch.manual_seed(seed)
         rng = np.random.default_rng(seed)
         d = data(ids, e)
-        net = Net(d[1].shape[1], d[2].shape[1])
+        net = Net(d[1].shape[1], d[2].shape[1])      # K actions out when chunked
         opt = torch.optim.Adam(net.parameters(), LR)
-        for _ in range(EPOCHS):
+        for _ in range(a.epochs):
             for k in np.array_split(rng.permutation(len(d[0])), len(d[0]) // BATCH):
                 loss = ((net(*batch(d, k)) - torch.from_numpy((d[2][k] - rm) / rs)) ** 2).mean()
                 opt.zero_grad()
@@ -100,9 +107,18 @@ def main():
         with torch.no_grad():
             pred = np.vstack([net(*batch(dt, k)).numpy() for k in np.array_split(np.arange(len(dt[0])), 20)]) * rs + rm
         e = pred - dt[2]       # residual error == action error (state is the same on both sides)
-        return {"seed": seed, "l1_mean": round(float(np.abs(e).mean()), 4), "mse": round(float((e ** 2).mean()), 4)}
+        n = e.shape[1] // K    # l1_mean / mse score the first action, comparable across K
+        r = {"seed": seed, "l1_mean": round(float(np.abs(e[:, :n]).mean()), 4), "mse": round(float((e[:, :n] ** 2).mean()), 4)}
+        if K > 1:
+            r["l1_chunk"] = round(float(np.abs(e).mean()), 4)
+        return r
 
-    out = {"dataset": a.name, "model": f"3-conv CNN on {H}x{W} top frame + state, target action - state, {EPOCHS} epochs, Adam {LR}, batch {BATCH}, 1 thread",
+    model = f"3-conv CNN on {H}x{W} top frame + state, target action - state, {a.epochs} epochs, Adam {LR}, batch {BATCH}, {a.threads} thread"
+    if a.threads > 1:
+        model += "s"
+    if K > 1:
+        model += f", chunk {K} (ACT-style action chunk, no transformer, no VAE)"
+    out = {"dataset": a.name, "model": model,
            "test_episodes": test, "dropped": sorted(bad)}
     for arm, ids in (("A_all", train_a), ("B_dropped", train_b)):
         rows = [train_eval(ids, int(s)) for s in a.seeds.split(",")]
@@ -112,9 +128,10 @@ def main():
     out["null"] = bool(abs(out["delta_B_minus_A"]) < 2 * max(out["A_all"]["l1_seed_std"], out["B_dropped"]["l1_seed_std"]))
     # lag dose, seed 0: delay the actions of a share of the clean training demos (drop_test.corrupt); 0 % is arm B seed 0
     s0 = int(a.seeds.split(",")[0])
-    out["dose_lag_corrupted"] = [{"frac": 0.0, "l1_mean": out["B_dropped"]["seeds"][0]["l1_mean"]}] + [
-        {"frac": f, "l1_mean": train_eval(train_b, s0, corrupt(eps, train_b, f, np.random.default_rng(0)))["l1_mean"]} for f in DOSE]
-    with open(f"runs/{a.name}_cnn.json", "w") as f:
+    out["dose_lag_corrupted"] = [{"frac": 0.0, **{k: v for k, v in out["B_dropped"]["seeds"][0].items() if k in ("l1_mean", "l1_chunk")}}] + [
+        {"frac": f, **{k: v for k, v in train_eval(train_b, s0, corrupt(eps, train_b, f, np.random.default_rng(0))).items() if k in ("l1_mean", "l1_chunk")}}
+        for f in DOSE]
+    with open(f"runs/{a.name}_cnn{f'_chunk{K}' if K > 1 else ''}.json", "w") as f:
         json.dump(out, f, indent=1, allow_nan=False)
     print({k: out[k] for k in ("A_all", "B_dropped", "delta_B_minus_A", "null", "dose_lag_corrupted")})
 
