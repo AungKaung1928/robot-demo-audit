@@ -5,6 +5,7 @@ Finds bad demonstrations in public real-robot LeRobot datasets from the parquet 
 Two results on three public SO-100/SO-101 datasets, plus a fourth held out (all Apache-2.0):
 - The arm follows its commands 3.4-4.0 frames late, the same in every episode of a dataset. 5 of 56 stacking episodes are bad (stubs or near-static); the other two datasets have none.
 - Dropping those 5 does not change a policy's held-out error. A command lag of 2-5 frames in a fifth of the demos does.
+- Limit: offline action error of linear, random-feature and small-CNN policies; no ACT or VLA training and no success rate on hardware.
 
 | dataset | episodes | lag (frames at 30 fps) | flagged episodes |
 |---|---|---|---|

@@ -265,3 +265,16 @@ def test_cnn_sentence_matches_json():
     assert d[0]["l1_mean"] == b["seeds"][0]["l1_mean"]          # 0 % row is arm B, seed 0 (same training set)
     assert f"raises its L1 from {d[0]['l1_mean']:.4f} to " + " / ".join(f"{r['l1_mean']:.4f}" for r in d[1:]) in readme
     assert all(r["l1_mean"] - d[0]["l1_mean"] > 2 * b["l1_seed_std"] for r in d[1:])   # "it does see lag"
+
+
+def test_top_summary_matches_json():
+    import statistics
+    top = (ROOT / "README.md").read_text().split("\n|")[0]
+    med = []
+    for name in ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace"):
+        rows = json.loads((ROOT / "runs" / f"{name}_audit.json").read_text())["per_episode"]
+        med.append(statistics.median(r["lag_subframe"] for r in rows if r["lag_subframe"] is not None))
+    assert f"{min(med):.1f}-{max(med):.1f} frames late" in top
+    j = json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())
+    assert f"{len(flagged(j['per_episode']))} of {j['episodes']} stacking episodes are bad" in top
+    assert "no ACT or VLA training and no success rate on hardware" in top
