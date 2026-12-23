@@ -38,6 +38,12 @@ def decode(name, out):
     np.savez(out, frames=frames)
 
 
+def chunk_actions(action, K):
+    """Row t = actions t..t+K-1 side by side (last action repeated past the episode end); K = 1 is the action itself."""
+    t = np.arange(len(action))
+    return np.hstack([action[np.minimum(t + j, len(action) - 1)] for j in range(K)])
+
+
 class Net(nn.Module):
     def __init__(self, n_state, n_act):
         super().__init__()
@@ -79,8 +85,7 @@ def main():
         fi = np.concatenate([np.clip(start[i] + np.round(eps[i][2] * FPS).astype(int), 0, len(frames) - 1) for i in ids])
         st = np.vstack([features(e[i][1])[:, :-1] for i in ids]).astype(np.float32)
         # target row t = actions t..t+K-1 of the same episode (last action repeated past the end), minus state t
-        act = np.vstack([np.hstack([e[i][0][np.minimum(np.arange(len(e[i][0])) + j, len(e[i][0]) - 1)] for j in range(K)])
-                         for i in ids]).astype(np.float32)
+        act = np.vstack([chunk_actions(e[i][0], K) for i in ids]).astype(np.float32)
         return fi, st, act - np.tile(st[:, :e[ids[0]][1].shape[1]], K)
 
     da = data(train_a)
