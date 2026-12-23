@@ -4,7 +4,7 @@ import pytest
 
 torch = pytest.importorskip("torch")     # requirements-cnn.txt; CI installs requirements.txt only
 
-from cnn_check import H, W, Net, chunk_actions  # noqa: E402
+from cnn_check import H, W, Net, chunk_actions, null_verdict  # noqa: E402
 
 
 def test_chunk_of_one_is_the_action_itself():
@@ -32,3 +32,11 @@ def test_net_output_width_follows_the_chunk():
     im, st = torch.zeros(2, 3, H, W), torch.zeros(2, 12)
     assert Net(12, 6)(im, st).shape == (2, 6)
     assert Net(12, 6 * 4)(im, st).shape == (2, 24)
+
+
+def test_null_is_undefined_with_one_seed():
+    import json
+    assert null_verdict(-0.0152, 0.0, 0.0, 1) is None           # one seed: std 0, "inside 2 std" could never hold
+    assert json.dumps({"null": null_verdict(0.0, 0.0, 0.0, 1)}) == '{"null": null}'
+    assert null_verdict(0.0048, 0.0069, 0.0077, 3) is True      # the published 3-seed row
+    assert null_verdict(0.0300, 0.0069, 0.0077, 3) is False

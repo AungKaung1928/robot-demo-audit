@@ -44,6 +44,11 @@ def chunk_actions(action, K):
     return np.hstack([action[np.minimum(t + j, len(action) - 1)] for j in range(K)])
 
 
+def null_verdict(delta, std_a, std_b, n_seeds):
+    """True when the gap is inside 2 seed std; None (undefined) with one seed, whose std is 0 by construction."""
+    return bool(abs(delta) < 2 * max(std_a, std_b)) if n_seeds > 1 else None
+
+
 class Net(nn.Module):
     def __init__(self, n_state, n_act):
         super().__init__()
@@ -130,7 +135,7 @@ def main():
         l1s = [r["l1_mean"] for r in rows]
         out[arm] = {"train_episodes": len(ids), "seeds": rows, "l1_mean": round(float(np.mean(l1s)), 4), "l1_seed_std": round(float(np.std(l1s)), 4)}
     out["delta_B_minus_A"] = round(out["B_dropped"]["l1_mean"] - out["A_all"]["l1_mean"], 4)
-    out["null"] = bool(abs(out["delta_B_minus_A"]) < 2 * max(out["A_all"]["l1_seed_std"], out["B_dropped"]["l1_seed_std"]))
+    out["null"] = null_verdict(out["delta_B_minus_A"], out["A_all"]["l1_seed_std"], out["B_dropped"]["l1_seed_std"], len(a.seeds.split(",")))
     # lag dose, seed 0: delay the actions of a share of the clean training demos (drop_test.corrupt); 0 % is arm B seed 0
     s0 = int(a.seeds.split(",")[0])
     out["dose_lag_corrupted"] = [{"frac": 0.0, **{k: v for k, v in out["B_dropped"]["seeds"][0].items() if k in ("l1_mean", "l1_chunk")}}] + [
