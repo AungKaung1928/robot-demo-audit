@@ -1,0 +1,48 @@
+{
+ "dataset": "svla_so100_stacking",
+ "paired_drop": {
+  "pairs": 1000,
+  "gap": 0.0026,
+  "mean": 0.0025,
+  "ci95": [
+   0.0003,
+   0.0058
+  ],
+  "mean_percent_of_l1": 0.27
+ },
+ "delay_draws": {
+  "frac": 0.2,
+  "draws": 10,
+  "band": 0.0139,
+  "rows": [
+   {
+    "shift": 1,
+    "above_band": 0,
+    "gap_mean": 0.002,
+    "gap_min": 0.0001,
+    "gap_max": 0.0032
+   },
+   {
+    "shift": 2,
+    "above_band": 4,
+    "gap_mean": 0.0136,
+    "gap_min": 0.0098,
+    "gap_max": 0.0161
+   },
+   {
+    "shift": 3,
+    "above_band": 10,
+    "gap_mean": 0.035,
+    "gap_min": 0.0291,
+    "gap_max": 0.0399
+   },
+   {
+    "shift": 5,
+    "above_band": 10,
+    "gap_mean": 0.0994,
+    "gap_min": 0.0888,
+    "gap_max": 0.1118
+   }
+  ]
+ }
+}

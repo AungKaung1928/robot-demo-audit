@@ -1,0 +1,39 @@
+{
+ "dataset": "svla_so101_pickplace",
+ "paired_drop": null,
+ "delay_draws": {
+  "frac": 0.2,
+  "draws": 10,
+  "band": 0.0116,
+  "rows": [
+   {
+    "shift": 1,
+    "above_band": 0,
+    "gap_mean": -0.0149,
+    "gap_min": -0.0168,
+    "gap_max": -0.0119
+   },
+   {
+    "shift": 2,
+    "above_band": 0,
+    "gap_mean": -0.0107,
+    "gap_min": -0.0165,
+    "gap_max": -0.0034
+   },
+   {
+    "shift": 3,
+    "above_band": 6,
+    "gap_mean": 0.0151,
+    "gap_min": 0.0027,
+    "gap_max": 0.0309
+   },
+   {
+    "shift": 5,
+    "above_band": 10,
+    "gap_mean": 0.1256,
+    "gap_min": 0.0941,
+    "gap_max": 0.1623
+   }
+  ]
+ }
+}

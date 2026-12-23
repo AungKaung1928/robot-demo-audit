@@ -118,7 +118,6 @@ def test_subframe_sentence_matches_json():
 
 def test_shift_sweep_sentence_matches_json():
     readme = (ROOT / "README.md").read_text()
-    first = []
     for name in ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace"):
         j = json.loads((ROOT / "runs" / f"{name}_drop.json").read_text())
         band = 2 * max(j["A_all"]["boot_l1_mean_std"][1], j["B_dropped"]["boot_l1_mean_std"][1])
@@ -126,7 +125,6 @@ def test_shift_sweep_sentence_matches_json():
         rows = j["shift_sweep"]["rows"]
         assert j["shift_sweep"]["frac"] == 0.2
         assert rows[0]["shift"] == 1 and rows[0]["l1_mean"] - clean < band       # 1 frame never raises the error
-        first.append(next(r["shift"] for r in rows if r["l1_mean"] - clean > band))
         five = next(r for r in rows if r["shift"] == 5)["l1_mean"]
         assert five == next(r for r in j["dose_lag_corrupted"] if r["frac"] == 0.2)["l1_mean"]   # same experiment, two paths
         if name == "svla_so101_pickplace":
@@ -136,7 +134,6 @@ def test_shift_sweep_sentence_matches_json():
             assert "SO-101: {:.4f} clean, {:.4f} / {:.4f} at 1 / 2 frames".format(*m) in readme
         mses = [j["shift_sweep"]["mse_clean"]] + [r["mse"] for r in rows]
         assert all(a < b for a, b in zip(mses, mses[1:]))   # "rises with every delay on all three"
-    assert f"is {' / '.join(map(str, first))} frames" in readme
 
 
 def test_headline_matches_json():
@@ -150,14 +147,45 @@ def test_headline_matches_json():
     assert f"commands {min(med):.1f}-{max(med):.1f} frames late" in readme
     st = json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())
     assert f"{len(flagged(st['per_episode']))} of {st['episodes']} stacking episodes are bad" in readme
-    first = []
-    for n in names:
-        j = json.loads((ROOT / "runs" / f"{n}_drop.json").read_text())
-        band = 2 * max(j["A_all"]["boot_l1_mean_std"][1], j["B_dropped"]["boot_l1_mean_std"][1])
-        clean = j["dose_lag_corrupted"][0]["l1_mean"]
-        first.append(next(r["shift"] for r in j["shift_sweep"]["rows"] if r["l1_mean"] - clean > band))
-        assert j["shift_sweep"]["frac"] == 0.2      # "a fifth of the demos"
-    assert f"lag of {min(first)}-{max(first)} frames in a fifth of the demos" in readme
+    worse = []
+    for n in names + ("svla_so100_sorting",):
+        clean = json.loads((ROOT / "runs" / f"{n}_drop.json").read_text())["dose_lag_corrupted"][0]["l1_mean"]
+        d = _draws(n)["delay_draws"]
+        assert d["frac"] == 0.2      # "a fifth of the demos"
+        five = next(r for r in d["rows"] if r["shift"] == 5)
+        assert five["above_band"] == d["draws"]
+        worse.append(100 * five["gap_mean"] / clean)
+    assert f"Delaying a fifth of the demos by 5 frames makes it {min(worse):.0f}-{max(worse):.0f} % worse" in readme
+
+
+def _draws(name):
+    return json.loads((ROOT / "runs" / f"{name}_draws.json").read_text())
+
+
+def test_paired_bootstrap_sentences_match_json():
+    readme = (ROOT / "README.md").read_text()
+    st, so = _draws("svla_so100_stacking")["paired_drop"], _draws("svla_so100_sorting")["paired_drop"]
+    assert (f"{st['pairs']} redraws, both arms get the same clean episodes) gives {st['mean']:+.4f}, "
+            f"95 % interval {st['ci95'][0]:+.4f} to {st['ci95'][1]:+.4f}") in readme
+    assert f"On held-out sorting: {so['mean']:+.4f}, {so['ci95'][0]:+.4f} to {so['ci95'][1]:+.4f}" in readme
+    assert (f"gets {st['mean_percent_of_l1']:.1f} % worse (paired bootstrap, 95 % interval of the gap "
+            f"{st['ci95'][0]:+.4f} to {st['ci95'][1]:+.4f})") in readme
+    assert st["ci95"][0] > 0 and so["ci95"][0] > 0      # "worse": both intervals leave out zero
+    drop = json.loads((ROOT / "runs" / "svla_so100_stacking_drop.json").read_text())
+    assert abs(st["gap"] - drop["delta_B_minus_A"]) < 1.5e-4      # same split and arms; the older field subtracts rounded L1s
+
+
+def test_delay_draws_sentence_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    always = {}
+    for n in ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace", "svla_so100_sorting"):
+        d = _draws(n)["delay_draws"]
+        assert d["draws"] == 10 and d["rows"][0]["shift"] == 1 and d["rows"][0]["above_band"] == 0
+        always[n] = next(r["shift"] for r in d["rows"] if r["above_band"] == d["draws"])
+    a = list(always.values())
+    assert f"in every draw is {a[0]} / {a[1]} / {a[2]} frames" in readme and f"sorting {a[3]})" in readme
+    part = lambda n, k: next(r["above_band"] for r in _draws(n)["delay_draws"]["rows"] if r["shift"] == k)
+    assert f"stacking at 2 frames in {part('svla_so100_stacking', 2)} of 10, SO-101 at 3 frames in {part('svla_so101_pickplace', 3)} of 10" in readme
 
 
 def test_outlier_sentence_matches_json():
@@ -183,7 +211,7 @@ def test_flagged_count_copies_match_json():
     rows = json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())["per_episode"]
     n = len(flagged(rows))
     lines = (ROOT / "README.md").read_text().splitlines()
-    assert any(l.startswith(f"- Dropping those {n} does not change") for l in lines)
+    assert any(l.startswith(f"- Dropping those {n} does not help") for l in lines)
     assert any(f"in exactly the {n} flagged stacking episodes" in l for l in lines)
 
 

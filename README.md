@@ -4,7 +4,8 @@ Finds bad demonstrations in public real-robot LeRobot datasets from the parquet 
 
 Two results on three public SO-100/SO-101 datasets, plus a fourth held out (all Apache-2.0):
 - The arm follows its commands 3.4-4.0 frames late, the same in every episode of a dataset. 5 of 56 stacking episodes are bad (stubs or near-static); the other two datasets have none.
-- Dropping those 5 does not change a policy's held-out error. A command lag of 2-5 frames in a fifth of the demos does.
+- Dropping those 5 does not help: a policy's held-out error gets 0.3 % worse (paired bootstrap, 95 % interval of the gap +0.0003 to +0.0058). Delaying a fifth of the demos by 5 frames makes it 10-16 % worse.
+- Correction 2026-12-23: this said that dropping them "does not change" the error and that a lag of 2-5 frames does. The first used a test too coarse to see the small loss, the second a single random draw.
 - Limit: offline action error of linear, random-feature and small-CNN policies; no ACT or VLA training and no success rate on hardware.
 
 | dataset | episodes | lag (frames at 30 fps) | flagged episodes |
@@ -35,13 +36,13 @@ A ridge-regression policy (joint state and its last change -> action), trained w
 | all | 45 | 0.9276 | 0.0051 |
 | flagged dropped | 40 | 0.9303 | 0.0069 |
 
-- No effect: the gap (+0.0027) is inside 2 bootstrap std. Also dropping the 4 episodes whose lag is off the dataset's usual value (9 dropped in total, same held-out episodes): 0.9314, gap +0.0038, still inside 2 bootstrap std.
+- No gain: the gap (+0.0027) is inside 2 bootstrap std of each arm. That rule is coarse, because both arms share most of their training data. A paired bootstrap (`draws_check.py`, 1000 redraws, both arms get the same clean episodes) gives +0.0025, 95 % interval +0.0003 to +0.0058: dropping them makes the error slightly worse, about 0.3 %. On held-out sorting: +0.0008, +0.0003 to +0.0015. Limits: it redraws training episodes only, on one held-out split, for the linear policy. Also dropping the 4 episodes whose lag is off the dataset's usual value (9 dropped in total, same held-out episodes): 0.9314, gap +0.0038, still inside 2 bootstrap std.
 - Not one lucky split: the same comparison on all 5 disjoint held-out sets (every 5th clean episode, offsets 0-4) gives gaps +0.0027 / +0.0010 / +0.0009 / -0.0002 / +0.0019, each inside 2 bootstrap std (null in 5 of 5); the split above has the largest gap.
 - The check does see a real defect: delaying the actions of 10 / 20 / 40 % of the clean training demos by 5 frames raises held-out L1 from 0.9303 to 0.9562 / 1.0382 / 1.2149.
 - Idle time, the defect behind the flags, does not: ending 10 / 20 / 40 % of the clean training demos with 60 frames of held pose gives 0.9245 / 0.9274 / 0.9248.
-- How small a lag shows: with 20 % of demos delayed, the first delay outside the noise band is 2 / 3 / 5 frames (SO-100 pick-place / stacking / SO-101 pick-place); 1 extra frame raises the error on none of them, and on SO-101 1-2 frames even lower it (by 0.016). That gain is L1 only: squared error, the loss the fit minimizes, rises with every delay on all three (SO-101: 4.1799 clean, 4.2100 / 4.3367 at 1 / 2 frames), so it is no sign that delayed demos help.
+- How small a lag shows: with 20 % of demos delayed, over 10 random choices of which demos (`draws_check.py`), the delay that leaves the noise band in every draw is 2 / 3 / 5 frames (SO-100 pick-place / stacking / SO-101 pick-place; sorting 2). One step earlier depends on the draw: stacking at 2 frames in 4 of 10, SO-101 at 3 frames in 6 of 10. 1 extra frame raises the error above the band on none of them, and on SO-101 1-2 frames even lower it (by 0.016). That gain is L1 only: squared error, the loss the fit minimizes, rises with every delay on all three (SO-101: 4.1799 clean, 4.2100 / 4.3367 at 1 / 2 frames), so it is no sign that delayed demos help.
 
-- Not a linear artefact (`nonlinear_check.py`, ridge on 512 random Fourier features, ~35 s on 1 core): held-out L1 falls to 0.8351 on stacking (linear 0.9276), yet dropping the flagged episodes still changes nothing (gap +0.0000 on stacking, -0.0004 on held-out sorting, both inside 2 bootstrap std), and delaying 20 / 40 % of the demos still raises it to 0.9606 / 1.1324.
+- Not a linear artefact (`nonlinear_check.py`, ridge on 512 random Fourier features, ~35 s on 1 core): held-out L1 falls to 0.8351 on stacking (linear 0.9276), yet dropping the flagged episodes still brings no gain (gap +0.0000 on stacking, -0.0004 on held-out sorting, both inside 2 bootstrap std), and delaying 20 / 40 % of the demos still raises it to 0.9606 / 1.1324.
 
 - Image policy too (`cnn_check.py`, small CNN on the 48x64 top-camera frame + state, 3 seeds, ~125 s per training run on 1 core): held-out L1 0.7967 with all episodes, 0.8015 with the flagged ones dropped, gap +0.0048 inside 2 seed std; per seed +0.0143 / +0.0091 / -0.0091. It does see lag: delaying 20 / 40 % of the demos raises its L1 from 0.8124 to 1.0487 / 1.3066 (seed 0).
 
@@ -64,8 +65,9 @@ uv venv --python 3.10 .venv && uv pip install --python .venv/bin/python -r requi
 curl -sL -o stacking.parquet https://huggingface.co/datasets/lerobot/svla_so100_stacking/resolve/main/data/chunk-000/file-000.parquet
 .venv/bin/python audit.py stacking.parquet --name svla_so100_stacking   # rewrites runs/svla_so100_stacking_audit.json; git diff shows no change
 .venv/bin/python drop_test.py stacking.parquet --name svla_so100_stacking   # with/without + lag-corruption rows, a few seconds
+.venv/bin/python draws_check.py stacking.parquet --name svla_so100_stacking   # paired bootstrap + 10 delay draws, ~20 s
 .venv/bin/python nonlinear_check.py stacking.parquet --name svla_so100_stacking   # nonlinear row, ~35 s
-# other datasets, same two scripts: for n in svla_so100_pickplace svla_so101_pickplace svla_so100_sorting; do curl -sL -o $n.parquet https://huggingface.co/datasets/lerobot/$n/resolve/main/data/chunk-000/file-000.parquet; .venv/bin/python audit.py $n.parquet --name $n; .venv/bin/python drop_test.py $n.parquet --name $n; done
+# other datasets, same three scripts: for n in svla_so100_pickplace svla_so101_pickplace svla_so100_sorting; do curl -sL -o $n.parquet https://huggingface.co/datasets/lerobot/$n/resolve/main/data/chunk-000/file-000.parquet; .venv/bin/python audit.py $n.parquet --name $n; .venv/bin/python drop_test.py $n.parquet --name $n; .venv/bin/python draws_check.py $n.parquet --name $n; done
 # thresholds (needs those files): .venv/bin/python sensitivity.py svla_so100_pickplace=svla_so100_pickplace.parquet svla_so100_stacking=stacking.parquet svla_so101_pickplace=svla_so101_pickplace.parquet
 # image row: uv pip install --python .venv/bin/python -r requirements-cnn.txt && .venv/bin/python cnn_check.py stacking.parquet --name svla_so100_stacking --frames frames.npz   # ~17 min, 1 core; the first run streams the 404 MB top-camera video to build frames.npz
 .venv/bin/python -m pytest -q tests
