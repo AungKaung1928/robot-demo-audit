@@ -1,7 +1,8 @@
 """Does the drop-test null survive a nonlinear policy? Random Fourier features (RBF kernel approximation) on the same
-state features, plus the linear ones, ridge fit; same held-out split, bootstrap spread and lag dose as drop_test.py.
+state features, plus the linear ones, ridge fit; same held-out split, bootstrap spread and lag dose as drop_test.py,
+and the paired bootstrap of draws_check.py (both arms get the same redraw of the clean training episodes).
 
-usage: python nonlinear_check.py <parquet> --name <dataset>   ->  runs/<dataset>_nonlinear.json   (~35 s, 1 core)"""
+usage: python nonlinear_check.py <parquet> --name <dataset>   ->  runs/<dataset>_nonlinear.json   (~1 min, 1 core)"""
 import argparse
 import json
 
@@ -13,6 +14,7 @@ from drop_test import RIDGE, corrupt, features, flagged
 D = 512          # random features
 GAMMA = 0.5      # RBF kernel width on standardized features
 BOOT = 20
+PAIRS = 400
 DOSE = (0.0, 0.2, 0.4)
 
 
@@ -56,11 +58,26 @@ def main():
     out["delta_B_minus_A"] = round(out["B_dropped"]["l1_mean"] - out["A_all"]["l1_mean"], 4)
     out["null"] = bool(abs(out["delta_B_minus_A"]) < 2 * max(out["A_all"]["boot_std"], out["B_dropped"]["boot_std"]))
     tr = sorted(set(clean) - set(test))
+    # X'X, X'Y and the row count per episode: a redraw is then a sum of small matrices, not a new stack of frames
+    gram = {i: (X.T @ X, X.T @ Y, len(X)) for i in train_a if len(eps[i][0]) for X, Y in [stack(eps, [i])]}
+
+    def gram_l1(ids):
+        XX, XY, n = (sum(g) for g in zip(*(gram[i] for i in ids if i in gram)))
+        return float(np.abs(Xt @ np.linalg.solve(XX + RIDGE * n * np.eye(len(XX)), XY) - Yt).mean())
+
+    r = np.random.default_rng(0)
+    d = []
+    for _ in range(PAIRS):
+        c = list(r.choice(tr, len(tr)))
+        d.append(gram_l1(c) - gram_l1(c + list(r.choice(sorted(bad), len(bad)))))
+    out["paired_drop"] = {"pairs": PAIRS, "mean": round(float(np.mean(d)), 4),
+                          "ci95": [round(float(v), 4) for v in np.percentile(d, [2.5, 97.5])],
+                          "mean_percent_of_l1": round(100 * float(np.mean(d)) / out["A_all"]["l1_mean"], 2)}
     out["dose_lag_corrupted"] = [{"frac": f, "l1_mean": round(test_l1(corrupt(eps, tr, f, np.random.default_rng(0)), tr), 4)}
                                  for f in DOSE]
     with open(f"runs/{a.name}_nonlinear.json", "w") as f:
         json.dump(out, f, indent=1, allow_nan=False)
-    print({k: out[k] for k in ("A_all", "B_dropped", "delta_B_minus_A", "null", "dose_lag_corrupted")})
+    print({k: out[k] for k in ("A_all", "B_dropped", "delta_B_minus_A", "null", "paired_drop", "dose_lag_corrupted")})
 
 
 if __name__ == "__main__":

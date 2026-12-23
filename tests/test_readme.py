@@ -275,12 +275,18 @@ def test_nonlinear_sentence_matches_json():
     assert st["A_all"]["l1_mean"] < lin["A_all"]["l1_mean"]
     assert f"(gap {st['delta_B_minus_A']:+.4f} on stacking, {so['delta_B_minus_A']:+.4f} on held-out sorting" in readme
     assert st["null"] and so["null"]
+    p, q = st["paired_drop"], so["paired_drop"]
+    assert (f"paired bootstrap ({p['pairs']} redraws) gives {p['mean']:+.4f} on stacking, 95 % interval "
+            f"{p['ci95'][0]:+.4f} to {p['ci95'][1]:+.4f}: no clear change") in readme and p["ci95"][0] < 0 < p["ci95"][1]
+    assert (f"On sorting it gives {q['mean']:+.4f}, {q['ci95'][0]:+.4f} to {q['ci95'][1]:+.4f}: dropping makes the error "
+            f"about {-q['mean_percent_of_l1']:.2f} % better") in readme and q["ci95"][1] < 0
     d = st["dose_lag_corrupted"]
     assert f"raises it to {d[1]['l1_mean']:.4f} / {d[2]['l1_mean']:.4f}" in readme
     assert st["dropped"] == sorted(flagged(json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())["per_episode"]))
 
 
 def test_cnn_sentence_matches_json():
+    import statistics
     readme = (ROOT / "README.md").read_text()
     j = json.loads((ROOT / "runs" / "svla_so100_stacking_cnn.json").read_text())
     a, b = j["A_all"], j["B_dropped"]
@@ -288,6 +294,9 @@ def test_cnn_sentence_matches_json():
     assert j["null"] and abs(j["delta_B_minus_A"]) < 2 * max(a["l1_seed_std"], b["l1_seed_std"])
     gaps = [rb["l1_mean"] - ra["l1_mean"] for ra, rb in zip(a["seeds"], b["seeds"])]
     assert f"{len(a['seeds'])} seeds" in readme and "per seed " + " / ".join(f"{g:+.4f}" for g in gaps) in readme
+    half = 4.303 * statistics.stdev(gaps) / len(gaps) ** 0.5          # t, 2 degrees of freedom
+    m = statistics.mean(gaps)
+    assert len(gaps) == 3 and f"95 % t interval of that gap is {m - half:+.4f} to {m + half:+.4f}, about {100 * half / a['l1_mean']:.0f} % of the error" in readme
     assert j["dropped"] == sorted(flagged(json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())["per_episode"]))
     d = j["dose_lag_corrupted"]
     assert d[0]["l1_mean"] == b["seeds"][0]["l1_mean"]          # 0 % row is arm B, seed 0 (same training set)
