@@ -49,6 +49,8 @@ Limit: offline action error only; one small CNN, not ACT or a VLA; a success rat
 
 Seed 0 for every bootstrap and corruption draw (`drop_test.py` defaults), so a rerun rewrites the same `runs/*.json`; CPU only, one core.
 
+Audit cost (`scripts/bench_audit.py`, laptop CPU, 2 threads, median of 5 runs): the 56 stacking episodes (22956 frames) take 0.29 s to read and 0.02 s to score at 171 MB peak RSS; the same data repeated to 560 episodes takes 0.55 s and 0.19 s at 295 MB.
+
 Every number above comes from `runs/*.json`; `tests/test_readme.py` checks the README against them.
 
 ## Run
@@ -63,6 +65,7 @@ curl -sL -o stacking.parquet https://huggingface.co/datasets/lerobot/svla_so100_
 # image row: uv pip install --python .venv/bin/python -r requirements-cnn.txt && .venv/bin/python cnn_check.py stacking.parquet --name svla_so100_stacking --frames frames.npz   # ~17 min, 1 core
 .venv/bin/python -m pytest -q tests
 # video frames: uv pip install --python .venv/bin/python -r requirements-video.txt && .venv/bin/python scripts/video_frames.py svla_so100_stacking   # HTTP range reads, no full video download
+# audit cost: OMP_NUM_THREADS=2 .venv/bin/python scripts/bench_audit.py stacking.parquet --name svla_so100_stacking   # rewrites runs/audit_bench.json with this machine's timings, ~15 s
 # figure: uv pip install --python .venv/bin/python -r requirements-plot.txt && .venv/bin/python scripts/plot_dose.py
 ```
 

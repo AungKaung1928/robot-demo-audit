@@ -1,0 +1,50 @@
+{
+ "dataset": "svla_so100_stacking",
+ "command": "OMP_NUM_THREADS=2 python scripts/bench_audit.py <parquet> --name svla_so100_stacking --sizes 14,28,56,560",
+ "hardware": "ThinkPad WSL2 CPU, 2 threads",
+ "date": "2026-12-23",
+ "python": "3.10.12",
+ "numpy": "2.2.6",
+ "pandas": "2.3.3",
+ "repeats": 5,
+ "stat": "median over repeats, one process per repeat",
+ "note": "load_s = pandas import + parquet read + per-episode stacking; audit_s = idle, lag, sub-frame lag, jerk, gripper range, outlier screen; peak RSS includes the Python, numpy and pandas imports",
+ "rows": [
+  {
+   "episodes": 14,
+   "frames": 5930,
+   "source": "first N episodes",
+   "load_s": 0.321,
+   "audit_s": 0.006,
+   "audit_ms_per_episode": 0.39,
+   "peak_rss_mb": 158.4
+  },
+  {
+   "episodes": 28,
+   "frames": 12184,
+   "source": "first N episodes",
+   "load_s": 0.318,
+   "audit_s": 0.012,
+   "audit_ms_per_episode": 0.44,
+   "peak_rss_mb": 165.6
+  },
+  {
+   "episodes": 56,
+   "frames": 22956,
+   "source": "first N episodes",
+   "load_s": 0.289,
+   "audit_s": 0.019,
+   "audit_ms_per_episode": 0.34,
+   "peak_rss_mb": 170.6
+  },
+  {
+   "episodes": 560,
+   "frames": 229560,
+   "source": "dataset repeated under new episode ids",
+   "load_s": 0.548,
+   "audit_s": 0.192,
+   "audit_ms_per_episode": 0.34,
+   "peak_rss_mb": 294.7
+  }
+ ]
+}

@@ -278,3 +278,17 @@ def test_top_summary_matches_json():
     j = json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())
     assert f"{len(flagged(j['per_episode']))} of {j['episodes']} stacking episodes are bad" in top
     assert "no ACT or VLA training and no success rate on hardware" in top
+
+
+def test_audit_cost_sentence_matches_json():
+    readme = (ROOT / "README.md").read_text()
+    j = json.loads((ROOT / "runs" / "audit_bench.json").read_text())
+    rows = {r["episodes"]: r for r in j["rows"]}
+    audit = json.loads((ROOT / "runs" / "svla_so100_stacking_audit.json").read_text())
+    a, b = rows[audit["episodes"]], rows[10 * audit["episodes"]]
+    assert a["frames"] == sum(r["length"] for r in audit["per_episode"]) and b["frames"] == 10 * a["frames"]
+    assert f"median of {j['repeats']} runs" in readme and "2 threads" in j["hardware"]
+    assert (f"the {a['episodes']} stacking episodes ({a['frames']} frames) take {a['load_s']:.2f} s to read and "
+            f"{a['audit_s']:.2f} s to score at {a['peak_rss_mb']:.0f} MB peak RSS") in readme
+    assert (f"repeated to {b['episodes']} episodes takes {b['load_s']:.2f} s and {b['audit_s']:.2f} s "
+            f"at {b['peak_rss_mb']:.0f} MB") in readme
