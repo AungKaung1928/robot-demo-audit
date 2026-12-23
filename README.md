@@ -55,17 +55,22 @@ Every number above comes from `runs/*.json`; `tests/test_readme.py` checks the R
 
 ## Run
 
+Needs Python 3.10 (the CI version), git and curl; CPU only.
+
 ```
 git clone <this repo> && cd robot-demo-audit
-uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
+uv venv --python 3.10 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+# without uv: python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 curl -sL -o stacking.parquet https://huggingface.co/datasets/lerobot/svla_so100_stacking/resolve/main/data/chunk-000/file-000.parquet
 .venv/bin/python audit.py stacking.parquet --name svla_so100_stacking   # rewrites runs/svla_so100_stacking_audit.json; git diff shows no change
-.venv/bin/python drop_test.py stacking.parquet --name svla_so100_stacking   # with/without + lag-corruption rows, < 2 s on 1 core
+.venv/bin/python drop_test.py stacking.parquet --name svla_so100_stacking   # with/without + lag-corruption rows, a few seconds
 .venv/bin/python nonlinear_check.py stacking.parquet --name svla_so100_stacking   # nonlinear row, ~35 s
-# image row: uv pip install --python .venv/bin/python -r requirements-cnn.txt && .venv/bin/python cnn_check.py stacking.parquet --name svla_so100_stacking --frames frames.npz   # ~17 min, 1 core
+# other datasets, same two scripts: for n in svla_so100_pickplace svla_so101_pickplace svla_so100_sorting; do curl -sL -o $n.parquet https://huggingface.co/datasets/lerobot/$n/resolve/main/data/chunk-000/file-000.parquet; .venv/bin/python audit.py $n.parquet --name $n; .venv/bin/python drop_test.py $n.parquet --name $n; done
+# thresholds (needs those files): .venv/bin/python sensitivity.py svla_so100_pickplace=svla_so100_pickplace.parquet svla_so100_stacking=stacking.parquet svla_so101_pickplace=svla_so101_pickplace.parquet
+# image row: uv pip install --python .venv/bin/python -r requirements-cnn.txt && .venv/bin/python cnn_check.py stacking.parquet --name svla_so100_stacking --frames frames.npz   # ~17 min, 1 core; the first run streams the 404 MB top-camera video to build frames.npz
 .venv/bin/python -m pytest -q tests
 # video frames: uv pip install --python .venv/bin/python -r requirements-video.txt && .venv/bin/python scripts/video_frames.py svla_so100_stacking   # HTTP range reads, no full video download
-# audit cost: OMP_NUM_THREADS=2 .venv/bin/python scripts/bench_audit.py stacking.parquet --name svla_so100_stacking   # rewrites runs/audit_bench.json with this machine's timings, ~15 s
+# audit cost: OMP_NUM_THREADS=2 .venv/bin/python scripts/bench_audit.py stacking.parquet --name svla_so100_stacking   # rewrites runs/audit_bench.json with this machine's timings, ~15 s; git checkout runs/audit_bench.json afterwards or the README test fails
 # figure: uv pip install --python .venv/bin/python -r requirements-plot.txt && .venv/bin/python scripts/plot_dose.py
 ```
 
