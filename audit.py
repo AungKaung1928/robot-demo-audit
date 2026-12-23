@@ -107,7 +107,8 @@ def load_episodes(path):
 
 def dataset_fps(episodes):
     """Median frame rate over every episode's timestamp steps (a 1-frame episode has none)."""
-    steps = np.concatenate([np.diff(ts) for _, _, ts in episodes.values()])
+    steps = [np.diff(ts) for _, _, ts in episodes.values()]
+    steps = np.concatenate(steps) if steps else steps
     return round(float(1 / np.median(steps)), 2) if len(steps) else None
 
 
@@ -131,6 +132,11 @@ def main():
     ap.add_argument("--name", required=True)
     a = ap.parse_args()
     eps = load_episodes(a.parquet)
+    if not eps:
+        raise SystemExit(f"{a.parquet}: no frames, nothing to audit")
+    width = min(s.shape[1] for _, s, _ in eps.values())
+    if width <= GRIPPER:
+        raise SystemExit(f"{a.parquet}: observation.state has {width} joints, the gripper is read at index {GRIPPER}")
     rows = audit(eps)
     lags = [r["lag_frames"] for r in rows if r["lag_frames"] is not None]
     summary = {"dataset": a.name, "episodes": len(rows),
