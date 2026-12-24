@@ -329,3 +329,65 @@ def test_audit_cost_sentence_matches_json():
             f"{a['audit_s']:.2f} s to score at {a['peak_rss_mb']:.0f} MB peak RSS") in readme
     assert (f"repeated to {b['episodes']} episodes takes {b['load_s']:.2f} s and {b['audit_s']:.2f} s "
             f"at {b['peak_rss_mb']:.0f} MB") in readme
+
+
+def test_settings_and_counts_in_sentences_match_json():
+    """The experiment settings and counts quoted in prose (shares of demos, frames, resamples, episode ids) are read
+    from the run files too, not only the results next to them."""
+    readme = (ROOT / "README.md").read_text()
+    load = lambda n: json.loads((ROOT / "runs" / f"{n}.json").read_text())
+    pct = lambda rows: " / ".join(f"{100 * r['frac']:.0f}" for r in rows if r["frac"] > 0)
+    d = load("svla_so100_stacking_drop")
+    n_flag = len(d["dropped"])
+    assert f"trained with and without the {n_flag} flagged stacking episodes" in readme
+    assert (f"| held-out L1 (mean over {len(d['A_all']['l1_per_joint'])} joints) | bootstrap std ({d['boot']} resamples) |") in readme
+    assert (f"delaying the actions of {pct(d['dose_lag_corrupted'])} % of the clean training demos by {d['lag_shift']} frames") in readme
+    assert f"ending {pct(d['dose_idle_padded'])} % of the clean training demos with {d['idle_pad']} frames" in readme
+    k = d["held_out_splits"]["k"]
+    assert f"all {k} disjoint held-out sets (every {k}th clean episode, offsets 0-{k - 1})" in readme
+    lag_only = len(d["drop_lag_outliers"]["dropped"]) - n_flag
+    assert f"Also dropping the {lag_only} episodes whose lag is off" in readme
+    assert f"The {lag_only} stacking episodes at 3 frames" in readme
+
+    g = load("sensitivity")["grid"]
+    sl = lambda v: " / ".join(map(str, v))
+    assert (f"idle cutoff {sl(g['idle_thr'])}, idle span {sl(g['idle_min'])} frames and lag search {sl(g['max_lag'])} frames") in readme
+
+    dr = load("svla_so100_stacking_draws")
+    assert (f"with {100 * dr['delay_draws']['frac']:.0f} % of demos delayed, over {dr['delay_draws']['draws']} random choices") in readme
+    assert f"about {dr['paired_drop']['mean_percent_of_l1']:.1f} %." in readme            # the headline's "0.3 %"
+    assert f"the {dr['paired_drop']['mean_percent_of_l1']:.1f} % loss belongs to the linear policy" in readme
+
+    nl = load("svla_so100_stacking_nonlinear")
+    feats = re.search(r"ridge on (\d+) random Fourier features", nl["model"]).group(1)
+    assert f"ridge on {feats} random Fourier features" in readme
+    assert f"delaying {pct(nl['dose_lag_corrupted'])} % of the demos still raises it to" in readme
+    cnn = load("svla_so100_stacking_cnn")
+    assert f"delaying {pct(cnn['dose_lag_corrupted'])} % of the demos raises its L1 from" in readme
+    assert "1 thread" in cnn["model"] and "per training run on 1 core" in readme
+
+    out = {n: load(f"{n}_audit")["outliers"] for n in ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace", "svla_so100_sorting")}
+    (long_ep,), (jerk_ep,) = out["svla_so100_pickplace"]["length"], out["svla_so100_pickplace"]["action_jerk_p99"]
+    assert f"flags only pick-place episode {long_ep} (" in readme and f") and episode {jerk_ep} (jerk" in readme
+    assert f"`scripts/video_frames.py svla_so100_pickplace {long_ep},{jerk_ep}`" in readme
+    for n in ("svla_so100_stacking", "svla_so101_pickplace"):
+        assert out[n]["length"] == [] and out[n]["action_jerk_p99"] == []
+    assert "; 0 in stacking and SO-101 pick-place." in readme
+    assert f"flags exactly the {len(out['svla_so100_stacking']['gripper_never_closes'])} stacking episodes above" in readme
+    s = load("svla_so100_sorting_drop")
+    a, b = s["dropped"]
+    j1, j2 = out["svla_so100_sorting"]["action_jerk_p99"]
+    assert flagged(load("svla_so100_sorting_audit")["per_episode"]) == [a, b]
+    assert f"flags episodes {a} and {b} (idle" in readme and f"Dropping {a} and {b}: gap" in readme
+    assert f"Its 2 jerk outliers ({j1}, {j2}) finish the sort (`scripts/video_frames.py svla_so100_sorting {a},{b},{j1},{j2}`)" in readme
+    assert f"delaying {pct(s['dose_lag_corrupted'])} % of demos still raises L1 from" in readme
+
+    bench = load("audit_bench")
+    threads = re.search(r"OMP_NUM_THREADS=(\d+)", bench["command"]).group(1)
+    assert f"laptop CPU, {threads} threads, median of {bench['repeats']} runs" in readme
+    first = []                                                                             # smallest delay tried, per dataset
+    for n in ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace"):
+        row = min(load(f"{n}_draws")["delay_draws"]["rows"], key=lambda r: r["shift"])
+        first.append(row["shift"])
+        assert row["above_band"] == 0, n
+    assert set(first) == {1} and f"{first[0]} extra frame raises the error above the band on none of them" in readme
