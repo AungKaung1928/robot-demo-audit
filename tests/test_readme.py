@@ -391,3 +391,49 @@ def test_settings_and_counts_in_sentences_match_json():
         first.append(row["shift"])
         assert row["above_band"] == 0, n
     assert set(first) == {1} and f"{first[0]} extra frame raises the error above the band on none of them" in readme
+
+
+def test_rules_quoted_in_prose_come_from_the_code_and_run_files():
+    """Flag rule, the 2-std null rule, the seed default, the two outlier episodes and the CI Python version."""
+    import inspect
+
+    import draws_check
+    import drop_test
+    readme = (ROOT / "README.md").read_text()
+    row = lambda n, idle: {"episode": 0, "length": n, "idle_fraction": idle}  # noqa: E731
+    shortest_kept = next(n for n in range(1, 200) if not drop_test.flagged([row(n, 0.0)]))
+    assert flagged([row(shortest_kept - 1, 0.0)]) and not flagged([row(shortest_kept, 0.0)])     # this file's copy of the rule
+    assert not drop_test.flagged([row(100, 0.5)]) and drop_test.flagged([row(100, 0.51)])
+    assert f"- Flagged = shorter than {shortest_kept} frames or idle for more than half the episode." in readme
+    assert f"among episodes of at least {shortest_kept} frames, the highest p99 action jerk" in readme
+
+    d = json.loads((ROOT / "runs" / "svla_so100_stacking_drop.json").read_text())
+    std = lambda r: max(r["A_all"]["boot_l1_mean_std"][1], r["B_dropped"]["boot_l1_mean_std"][1])  # noqa: E731
+    k = 2                                                           # the README's "inside 2 bootstrap std"
+    split0 = d["held_out_splits"]["rows"][0]
+    assert split0["spread_2std"] == round(k * std(d), 4) and split0["delta_B_minus_A"] == d["delta_B_minus_A"]
+    for r in (d, d["drop_lag_outliers"]):
+        assert r["null"] and abs(r["delta_B_minus_A"]) < k * std(r)
+    h = d["held_out_splits"]
+    assert all(r["null"] == (abs(r["delta_B_minus_A"]) < r["spread_2std"]) for r in h["rows"])
+    assert f"is inside {k} bootstrap std of each arm" in readme and f"still inside {k} bootstrap std." in readme
+    assert f"each inside {k} bootstrap std (null in {h['null_count']} of {h['k']})" in readme
+    for name in ("svla_so100_stacking", "svla_so100_sorting"):
+        n = json.loads((ROOT / "runs" / f"{name}_nonlinear.json").read_text())
+        assert n["null"] and abs(n["delta_B_minus_A"]) < k * max(n["A_all"]["boot_std"], n["B_dropped"]["boot_std"]), name
+    assert f"both inside {k} bootstrap std)" in readme
+
+    for f in (drop_test.run, drop_test.held_out_splits, drop_test.dose, drop_test.shift_sweep, draws_check.paired_drop):
+        assert inspect.signature(f).parameters["seed"].default == 0, f.__name__
+    assert "Seed 0 for every bootstrap and corruption draw (`drop_test.py` defaults)" in readme
+
+    a = json.loads((ROOT / "runs" / "svla_so100_pickplace_audit.json").read_text())
+    (long_ep,), (jerk_ep,) = a["outliers"]["length"], a["outliers"]["action_jerk_p99"]
+    rows = {r["episode"]: r for r in a["per_episode"]}
+    assert (f"flags only pick-place episode {long_ep} ({rows[long_ep]['length']} frames, median {a['length_min_median_max'][1]:.0f}) "
+            f"and episode {jerk_ep} (jerk {rows[jerk_ep]['action_jerk_p99']:.3f},") in readme
+    assert f"`scripts/video_frames.py svla_so100_pickplace {long_ep},{jerk_ep}`" in readme
+
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    (version,) = re.findall(r'python-version: "([\d.]+)"', ci)
+    assert f"Needs Python {version} (the CI version)" in readme
