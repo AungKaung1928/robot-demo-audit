@@ -1,5 +1,7 @@
 # robot-demo-audit
 
+[![ci](https://github.com/AungKaung1928/robot-demo-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/AungKaung1928/robot-demo-audit/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Python 3.10](https://img.shields.io/badge/python-3.10-blue)](.github/workflows/ci.yml)
+
 Finds bad demonstrations in public real-robot LeRobot datasets from the parquet alone (no video decode), then measures whether they hurt a policy.
 
 Two results on three public SO-100/SO-101 datasets, plus a fourth held out (all Apache-2.0):
