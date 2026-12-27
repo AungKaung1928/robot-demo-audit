@@ -6,6 +6,7 @@ Writes runs/<name>_audit.json: per episode length, idle fraction, command-to-sta
 """
 import argparse
 import json
+import sys
 
 import numpy as np
 
@@ -135,8 +136,13 @@ def main():
     if not eps:
         raise SystemExit(f"{a.parquet}: no frames, nothing to audit")
     width = min(s.shape[1] for _, s, _ in eps.values())
-    if width <= GRIPPER:
-        raise SystemExit(f"{a.parquet}: observation.state has {width} joints, the gripper is read at index {GRIPPER}")
+    if width != GRIPPER + 1:
+        raise SystemExit(f"{a.parquet}: observation.state has {width} joints, the audit expects {GRIPPER + 1} "
+                         f"(the gripper is read at index {GRIPPER})")
+    travel = max(float(np.ptp(s[:, j])) for _, s, _ in eps.values() for j in range(width))
+    if 0 < travel < 2 * np.pi:
+        print(f"warning: no joint moves more than {travel:.2f} in any episode; if the data is in radians, "
+              f"the idle limit ({IDLE_THR}, in degrees) calls every episode idle", file=sys.stderr)
     rows = audit(eps)
     lags = [r["lag_frames"] for r in rows if r["lag_frames"] is not None]
     summary = {"dataset": a.name, "episodes": len(rows),

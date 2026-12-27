@@ -84,6 +84,21 @@ def test_fewer_joints_than_the_gripper_index_exits_with_a_message(tmp_path, monk
         _run(tmp_path, monkeypatch, [_frame(0, *_moving(50, 0, 0, joints=5))])
 
 
+def test_two_arm_dataset_exits_instead_of_reading_a_wrist_joint_as_the_gripper(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit, match="14 joints"):
+        _run(tmp_path, monkeypatch, [_frame(0, *_moving(50, 0, 0, joints=14))])
+    assert not (tmp_path / "runs" / "synthetic_audit.json").exists()
+
+
+def test_radians_are_warned_about(tmp_path, monkeypatch, capsys):
+    action, state = _moving(50, 0, 0)
+    scale = 1.0 / np.ptp(state, axis=0).max()
+    _run(tmp_path, monkeypatch, [_frame(0, action * scale, state * scale)])
+    assert "radians" in capsys.readouterr().err
+    _run(tmp_path, monkeypatch, [_frame(0, action * scale * 90, state * scale * 90)])
+    assert capsys.readouterr().err == ""
+
+
 def test_missing_column_is_named(tmp_path, monkeypatch):
     with pytest.raises(Exception, match="timestamp"):
         _run(tmp_path, monkeypatch, [_frame(0, *_moving(50, 0, 0)).drop(columns=["timestamp"])])
