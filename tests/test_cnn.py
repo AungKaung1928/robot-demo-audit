@@ -40,3 +40,4 @@ def test_null_is_undefined_with_one_seed():
     assert json.dumps({"null": null_verdict(0.0, 0.0, 0.0, 1)}) == '{"null": null}'
     assert null_verdict(0.0048, 0.0069, 0.0077, 3) is True      # the published 3-seed row
     assert null_verdict(0.0300, 0.0069, 0.0077, 3) is False
+    assert null_verdict(-0.0150, 0.0050, 0.0100, 3) is True      # the limit is 2 std of the larger one
