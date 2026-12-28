@@ -4,6 +4,8 @@
 
 Finds bad demonstrations in public real-robot LeRobot datasets from the parquet alone (no video decode), then measures whether they hurt a policy.
 
+Runs in the browser: [Kaggle notebook](https://www.kaggle.com/code/kaugmyat/how-good-are-your-robot-demonstrations) on the stacking dataset, CPU only.
+
 Two results on three public SO-100/SO-101 datasets, plus a fourth held out (all Apache-2.0):
 - The arm follows its commands 3.4-4.0 frames late, the same in every episode of a dataset. 5 of 56 stacking episodes are bad (stubs or near-static); the other two datasets have none.
 - Dropping those 5 does not help: a linear policy's held-out error gets 0.3 % worse (paired bootstrap, 95 % interval of the gap +0.0003 to +0.0058), a random-feature policy's shows no clear change. Delaying a fifth of the demos by 5 frames makes it 10-16 % worse.
