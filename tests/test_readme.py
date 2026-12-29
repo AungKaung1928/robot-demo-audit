@@ -129,7 +129,7 @@ def test_shift_sweep_sentence_matches_json():
         assert five == next(r for r in j["dose_lag_corrupted"] if r["frac"] == 0.2)["l1_mean"]   # same experiment, two paths
         if name == "svla_so101_pickplace":
             gains = [clean - r["l1_mean"] for r in rows if r["shift"] in (1, 2)]
-            assert all(g > band for g in gains) and f"(by {min(gains):.3f})" in readme
+            assert all(g > band for g in gains)
             m = [j["shift_sweep"]["mse_clean"]] + [r["mse"] for r in rows if r["shift"] in (1, 2)]
             assert "SO-101: {:.4f} clean, {:.4f} / {:.4f} at 1 / 2 frames".format(*m) in readme
         mses = [j["shift_sweep"]["mse_clean"]] + [r["mse"] for r in rows]
@@ -186,6 +186,10 @@ def test_delay_draws_sentence_matches_json():
     assert f"in every draw is {a[0]} / {a[1]} / {a[2]} frames" in readme and f"sorting {a[3]})" in readme
     part = lambda n, k: next(r["above_band"] for r in _draws(n)["delay_draws"]["rows"] if r["shift"] == k)
     assert f"stacking at 2 frames in {part('svla_so100_stacking', 2)} of 10, SO-101 at 3 frames in {part('svla_so101_pickplace', 3)} of 10" in readme
+    low = _draws("svla_so101_pickplace")["delay_draws"]["rows"][:2]
+    assert [r["shift"] for r in low] == [1, 2] and all(r["gap_max"] < 0 for r in low)
+    assert ("1 extra frame raises the error above the band on none of them, and on SO-101 1-2 frames even lower it "
+            "in all {} draws (by {:.3f} / {:.3f} on average)".format(10, *(-r["gap_mean"] for r in low))) in readme
 
 
 def test_outlier_sentence_matches_json():
