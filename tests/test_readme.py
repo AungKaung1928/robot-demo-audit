@@ -35,10 +35,10 @@ def test_gripper_cross_check_matches_json():
         assert f"{moving:.2f}" in readme
 
 
-def test_jerk_sentence_matches_json():
+def test_acceleration_sentence_matches_json():
     import statistics
-    # the "No jerky demos" line itself: the outlier line below repeats 2.658 / 1.675, so a whole-README search misses edits here
-    line = next(l for l in (ROOT / "README.md").read_text().splitlines() if l.startswith("- No jerky demos:"))
+    # the "No episode far above the rest" line itself: the outlier line below repeats 2.658 / 1.675, so a whole-README search misses edits here
+    line = next(l for l in (ROOT / "README.md").read_text().splitlines() if l.startswith("- No episode far above the rest:"))
     maxes, meds = [], []
     for name in ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace"):
         rows = json.loads((ROOT / "runs" / f"{name}_audit.json").read_text())["per_episode"]
@@ -47,7 +47,7 @@ def test_jerk_sentence_matches_json():
         assert max(v) < 2 * med
         maxes.append(f"{max(v):.3f}")
         meds.append(f"{med:.3f}")
-    assert f"highest p99 action jerk is {maxes[0]} (pick-place) / {maxes[1]} (stacking) / {maxes[2]} (SO-101 pick-place)" in line
+    assert f"highest p99 action acceleration (second difference) is {maxes[0]} (pick-place) / {maxes[1]} (stacking) / {maxes[2]} (SO-101 pick-place)" in line
     assert f"dataset median ({' / '.join(meds)})" in line
 
 
@@ -202,7 +202,7 @@ def test_outlier_sentence_matches_json():
     assert pp["outliers"]["length"] == [31] and pp["outliers"]["action_jerk_p99"] == [39]
     assert f"episode 31 ({rows[31]['length']} frames, median {pp['length_min_median_max'][1]:.0f})" in readme
     med = statistics.median(r["action_jerk_p99"] for r in pp["per_episode"] if r["length"] >= 30)
-    assert f"episode 39 (jerk {rows[39]['action_jerk_p99']:.3f}, median {med:.3f})" in readme
+    assert f"episode 39 (acceleration {rows[39]['action_jerk_p99']:.3f}, median {med:.3f})" in readme
     for n in ("svla_so100_stacking", "svla_so101_pickplace"):
         assert j[n]["outliers"]["length"] == [] and j[n]["outliers"]["action_jerk_p99"] == []
     assert j["svla_so100_stacking"]["outliers"]["gripper_never_closes"] == flagged(j["svla_so100_stacking"]["per_episode"])
@@ -260,7 +260,7 @@ def test_held_out_sorting_sentence_matches_json():
     assert "(idle " + " / ".join(f"{100 * rows[e]['idle_fraction']:.1f} %" for e in bad) + ", gripper never moves)" in readme
     assert all(rows[e]["gripper_range"] == 0 for e in bad)
     jerk = j["outliers"]["action_jerk_p99"]
-    assert f"Its {len(jerk)} jerk outliers ({', '.join(map(str, jerk))}) finish the sort" in readme
+    assert f"Its {len(jerk)} acceleration outliers ({', '.join(map(str, jerk))}) finish the sort" in readme
     assert f"svla_so100_sorting {','.join(map(str, bad + jerk))}`" in readme
     d = json.loads((ROOT / "runs" / "svla_so100_sorting_drop.json").read_text())
     sp = d["held_out_splits"]
@@ -372,7 +372,7 @@ def test_settings_and_counts_in_sentences_match_json():
 
     out = {n: load(f"{n}_audit")["outliers"] for n in ("svla_so100_pickplace", "svla_so100_stacking", "svla_so101_pickplace", "svla_so100_sorting")}
     (long_ep,), (jerk_ep,) = out["svla_so100_pickplace"]["length"], out["svla_so100_pickplace"]["action_jerk_p99"]
-    assert f"flags only pick-place episode {long_ep} (" in readme and f") and episode {jerk_ep} (jerk" in readme
+    assert f"flags only pick-place episode {long_ep} (" in readme and f") and episode {jerk_ep} (acceleration" in readme
     assert f"`scripts/video_frames.py svla_so100_pickplace {long_ep},{jerk_ep}`" in readme
     for n in ("svla_so100_stacking", "svla_so101_pickplace"):
         assert out[n]["length"] == [] and out[n]["action_jerk_p99"] == []
@@ -383,7 +383,7 @@ def test_settings_and_counts_in_sentences_match_json():
     j1, j2 = out["svla_so100_sorting"]["action_jerk_p99"]
     assert flagged(load("svla_so100_sorting_audit")["per_episode"]) == [a, b]
     assert f"flags episodes {a} and {b} (idle" in readme and f"Dropping {a} and {b}: gap" in readme
-    assert f"Its 2 jerk outliers ({j1}, {j2}) finish the sort (`scripts/video_frames.py svla_so100_sorting {a},{b},{j1},{j2}`)" in readme
+    assert f"Its 2 acceleration outliers ({j1}, {j2}) finish the sort (`scripts/video_frames.py svla_so100_sorting {a},{b},{j1},{j2}`)" in readme
     assert f"delaying {pct(s['dose_lag_corrupted'])} % of demos still raises L1 from" in readme
 
     bench = load("audit_bench")
@@ -409,7 +409,7 @@ def test_rules_quoted_in_prose_come_from_the_code_and_run_files():
     assert flagged([row(shortest_kept - 1, 0.0)]) and not flagged([row(shortest_kept, 0.0)])     # this file's copy of the rule
     assert not drop_test.flagged([row(100, 0.5)]) and drop_test.flagged([row(100, 0.51)])
     assert f"- Flagged = shorter than {shortest_kept} frames or idle for more than half the episode." in readme
-    assert f"among episodes of at least {shortest_kept} frames, the highest p99 action jerk" in readme
+    assert f"among episodes of at least {shortest_kept} frames, the highest p99 action acceleration (second difference)" in readme
 
     d = json.loads((ROOT / "runs" / "svla_so100_stacking_drop.json").read_text())
     std = lambda r: max(r["A_all"]["boot_l1_mean_std"][1], r["B_dropped"]["boot_l1_mean_std"][1])  # noqa: E731
@@ -435,7 +435,7 @@ def test_rules_quoted_in_prose_come_from_the_code_and_run_files():
     (long_ep,), (jerk_ep,) = a["outliers"]["length"], a["outliers"]["action_jerk_p99"]
     rows = {r["episode"]: r for r in a["per_episode"]}
     assert (f"flags only pick-place episode {long_ep} ({rows[long_ep]['length']} frames, median {a['length_min_median_max'][1]:.0f}) "
-            f"and episode {jerk_ep} (jerk {rows[jerk_ep]['action_jerk_p99']:.3f},") in readme
+            f"and episode {jerk_ep} (acceleration {rows[jerk_ep]['action_jerk_p99']:.3f},") in readme
     assert f"`scripts/video_frames.py svla_so100_pickplace {long_ep},{jerk_ep}`" in readme
 
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()

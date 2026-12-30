@@ -49,7 +49,8 @@ def command_lag(action, state, max_lag=MAX_LAG):
 
 
 def action_jerk_p99(action):
-    """99th percentile over frames of the largest |second difference| of any action joint (units/frame^2)."""
+    """Action acceleration: 99th percentile over frames of the largest |second difference| of any action joint
+    (units/frame^2). The name and the output key say "jerk" for old run files; jerk would be the third difference."""
     if len(action) < 3 or not np.isfinite(action).all():
         return None
     return round(float(np.percentile(np.abs(np.diff(action, 2, axis=0)).max(1), 99)), 3)
@@ -82,7 +83,7 @@ def robust_outliers(values, z=OUTLIER_Z):
 
 
 def outliers(rows, z=OUTLIER_Z, grip_frac=GRIP_FRAC):
-    """Episode ids flagged per metric. Length and jerk use only episodes that are not short (< 30 frames) or mostly
+    """Episode ids flagged per metric. Length and acceleration use only episodes that are not short (< 30 frames) or mostly
     idle (> 0.5), which the table already flags; otherwise those few rows would set the median they are judged by."""
     ok = [r for r in rows if r["length"] >= 30 and r["idle_fraction"] <= 0.5]
     out = {}

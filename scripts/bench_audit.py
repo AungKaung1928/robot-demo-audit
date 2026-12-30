@@ -71,7 +71,7 @@ def main():
            "hardware": "ThinkPad WSL2 CPU, 2 threads", "date": time.strftime("%Y-%m-%d"),
            "python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__,
            "repeats": REPEATS, "stat": "median over repeats, one process per repeat",
-           "note": "load_s = pandas import + parquet read + per-episode stacking; audit_s = idle, lag, sub-frame lag, jerk, gripper range, outlier screen; "
+           "note": "load_s = pandas import + parquet read + per-episode stacking; audit_s = idle, lag, sub-frame lag, action acceleration, gripper range, outlier screen; "
                    "peak RSS includes the Python, numpy and pandas imports",
            "rows": rows}
     with open("runs/audit_bench.json", "w") as f:
